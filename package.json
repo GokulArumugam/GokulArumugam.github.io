@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/fetch-contributions.mjs && next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "serve out",
+    "lint": "eslint",
+    "test": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.29.0",
@@ -30,6 +31,7 @@
     "eslint": "latest",
     "eslint-config-next": "latest",
     "playwright": "^1.61.1",
+    "serve": "^14.2.6",
     "tailwindcss": "latest"
   }
 }

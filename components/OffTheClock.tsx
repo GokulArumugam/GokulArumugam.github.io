@@ -29,7 +29,7 @@ export default function OffTheClock() {
 
         <div className="offclock-card offclock-card-compact f1-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="offclock-photo" src="/images/f1.jpg" alt="Formula 1" loading="lazy" />
+          <img className="offclock-photo" src="/images/f1-legends.webp" alt="Ayrton Senna, Alain Prost, Nigel Mansell, and Nelson Piquet sitting together at the track" width="1000" height="1000" loading="lazy" />
           <div className="offclock-body-compact">
             <p className="offclock-mini-label" style={{ color: "var(--f1-label)" }}>F1</p>
             <p className="offclock-copy">race sundays are sacred.</p>
@@ -38,10 +38,10 @@ export default function OffTheClock() {
 
         <div className="offclock-card offclock-card-compact nba-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="offclock-photo" src="/images/nba.jpg" alt="NBA" loading="lazy" />
+          <img className="offclock-photo" src="/images/nba-team-usa.jpg" alt="Stephen Curry, Kevin Durant, and LeBron James in Team USA jerseys" width="1080" height="1277" loading="lazy" />
           <div className="offclock-body-compact">
             <p className="offclock-mini-label" style={{ color: "var(--nba-label)" }}>NBA</p>
-            <p className="offclock-copy">6 AM tip-offs in IST.</p>
+            <p className="offclock-copy">6 AM tip-offs. suddenly I&rsquo;m a morning person.</p>
           </div>
         </div>
 

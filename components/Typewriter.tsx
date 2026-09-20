@@ -3,13 +3,12 @@
 import { useEffect, useState } from "react";
 
 export default function Typewriter({ lines }: { lines: string[] }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(lines[0] ?? "");
   const [lineIndex, setLineIndex] = useState(0);
-  const [phase, setPhase] = useState<"typing" | "pausing" | "deleting">("typing");
+  const [phase, setPhase] = useState<"typing" | "pausing" | "deleting">("pausing");
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText(lines[0]);
+    if (!lines.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
     const line = lines[lineIndex % lines.length];

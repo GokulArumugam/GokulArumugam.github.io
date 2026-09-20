@@ -50,4 +50,4 @@ Import **GokulArumugam/GokulArumugam.github.io** into Vercel, or connect an exis
 
 Both hosts build from the same branch. A Vercel address is assigned when the project is deployed; none is assumed here. Local changes do not publish until they are committed and pushed, or explicitly deployed through the Vercel CLI.
 
-GitHub contribution data refreshes at build time when `GITHUB_TOKEN` is available. Pages supplies its workflow token. On Vercel, the checked-in snapshot is used unless you configure a suitable token; the displayed sync date makes its age visible. Never commit credentials.
+GitHub contribution data refreshes on every Pages build and a six-hour Actions schedule (which GitHub may delay). Pages supplies its workflow token and publishes `/data/contributions.json`. Both sites fetch that public snapshot in the browser, retaining their bundled data on failure. Vercel needs no GitHub secret. Sync times remain visible; failed authenticated refreshes fail CI instead of silently reporting success. Never commit credentials.

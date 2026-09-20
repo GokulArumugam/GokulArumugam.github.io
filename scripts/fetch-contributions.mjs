@@ -1,13 +1,13 @@
 // Fetches the GitHub contribution calendars for both accounts at build time
 // and writes a combined dataset consumed by ContributionChart.
 //
-// Requires GITHUB_TOKEN in the environment (the Pages workflow passes
-// secrets.GITHUB_TOKEN). If the token is missing or the fetch fails, we write
-// nothing and the site falls back to the third-party chart image.
+// Pages refreshes the public snapshot on a schedule. Both hosts read it in the
+// browser; tokenless builds retain the checked-in snapshot and its sync date.
 
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 
 const OUT = "lib/contributions.json";
+const PUBLIC_OUT = "public/data/contributions.json";
 const USERS = ["GokulArumugam", "gokulguugu"];
 
 const QUERY = `
@@ -33,6 +33,7 @@ async function fetchCalendar(user, token) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ query: QUERY, variables: { login: user } }),
+    signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`GitHub API ${res.status} for ${user}`);
   const body = await res.json();
@@ -43,6 +44,8 @@ async function fetchCalendar(user, token) {
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
   console.log("contributions: GITHUB_TOKEN not set — keeping previous data / chart fallback");
+  mkdirSync("public/data", { recursive: true });
+  copyFileSync(OUT, PUBLIC_OUT);
   process.exit(0);
 }
 
@@ -80,7 +83,10 @@ try {
   writeFileSync(OUT, JSON.stringify(data));
   console.log(`contributions: wrote ${total} contributions across ${dates.length} days (${USERS.join(" + ")})`);
 } catch (err) {
-  console.log(`contributions: fetch failed (${err.message}) — keeping previous data / chart fallback`);
-  if (!existsSync(OUT)) process.exit(0); // no data yet — fallback chart will render
-  process.exit(0);
+  console.error(`contributions: fetch failed (${err.message}) — retaining previous sync date`);
+  // A failed scheduled sync should be visible in Actions, not silently succeed.
+  if (process.env.GITHUB_ACTIONS === "true") process.exitCode = 1;
 }
+
+mkdirSync("public/data", { recursive: true });
+copyFileSync(OUT, PUBLIC_OUT);

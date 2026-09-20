@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import contributions from "../lib/contributions.json" with { type: "json" };
 
 const base = "http://127.0.0.1:4173";
 const server = spawn(process.execPath, ["node_modules/serve/build/main.js", "out", "-l", "tcp://127.0.0.1:4173", "--no-clipboard"], { stdio: "ignore" });
@@ -27,6 +28,28 @@ try {
       errors.push(`${response.status()} ${response.url()}`);
     }
   });
+
+  const contributionUrl = "https://gokularumugam.github.io/data/contributions.json";
+  const updated = structuredClone(contributions);
+  updated.generatedAt = new Date(Date.parse(contributions.generatedAt) + 60000).toISOString();
+  updated.days[updated.days.length - 1].count += 1;
+  updated.total += 1;
+  updated.max = Math.max(updated.max, updated.days.at(-1).count);
+  await page.route(contributionUrl, (route) => route.fulfill({ json: updated }));
+  await page.goto(base);
+  await page.waitForFunction((total) => document.querySelector('.gh-chart-meta')?.textContent?.startsWith(`${total} contributions`), updated.total);
+  const cells = await page.locator('.gh-day').evaluateAll((rects) => rects.map((rect) => ({date: rect.querySelector('title').textContent.slice(0, 10), y: Number(rect.getAttribute('y'))})));
+  for (const cell of cells) assert.equal(cell.y, 18 + new Date(`${cell.date}T00:00:00Z`).getUTCDay() * 14);
+  await page.unroute(contributionUrl);
+  await page.route(contributionUrl, (route) => route.fulfill({ json: { ...updated, days: [] } }));
+  await page.goto(base);
+  await page.waitForTimeout(250);
+  assert((await page.locator('.gh-chart-meta').textContent()).startsWith(`${contributions.total} contributions`));
+  await page.unroute(contributionUrl);
+  await page.route(contributionUrl, (route) => route.abort());
+  await page.goto(base);
+  assert((await page.locator('.gh-chart-meta').textContent()).startsWith(`${contributions.total} contributions`));
+  console.log('Contributions: newer snapshot, malformed response, offline fallback, and UTC weekday alignment passed');
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -79,6 +102,7 @@ try {
   await page.locator("#work").screenshot({ path: "test-results/work.png" });
   await page.locator("#career").screenshot({ path: "test-results/career.png" });
   await page.locator('.offclock-grid').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.querySelectorAll('.offclock-grid img')].every((image) => image.complete && image.naturalWidth > 0));
   await page.locator('.nba-card img').evaluate((image) => image.decode());
   assert.equal(await page.locator('.nba-card img').evaluate((image) => image.naturalWidth), 1080);
   await page.locator('.f1-card img').evaluate((image) => image.decode());

@@ -20,22 +20,22 @@ const mono = localFont({
   preload: false,
 });
 
-const description = "Data engineer at PhonePe, working on CDC pipelines, streaming and data platforms. Open source fixes in DuckDB and Debezium, side projects, and notes.";
+const description = "Data engineer at PhonePe building context and knowledge graphs, so LLM agents can navigate a PB-scale warehouse. MCP, RAG, streaming, and open source fixes in DuckDB and Debezium.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gokularumugam.github.io"),
-  title: { default: "Gokul Arumugam, Data Engineer", template: "%s | Gokul Arumugam" },
+  title: { default: "Gokul Arumugam, AI Data Engineer", template: "%s | Gokul Arumugam" },
   description,
   openGraph: {
-    title: "Gokul Arumugam, Data Engineer",
+    title: "Gokul Arumugam, AI Data Engineer",
     description,
     type: "website",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Gokul Arumugam, data engineer at PhonePe" }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Gokul Arumugam. I help AI agents find their way around petabytes of payments data." }],
   },
   twitter: { card: "summary_large_image" },
 };
 
-const themeScript = `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t==='dark'?'dark':'light'})()`;
+const themeScript = `(function(){var t;try{t=localStorage.getItem('color-theme')}catch(e){}document.documentElement.dataset.theme=t==='dark'?'dark':'light'})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const built = new Date();
@@ -62,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">{children}</main>
           <footer>
             <span>Last successful run: <time dateTime={built.toISOString()}>{stamp} IST</time></span>
+            <a href="/llms.txt">Are you an agent? Read /llms.txt</a>
             <span className="footer-links">
               {socials.map((social) => (
                 <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>

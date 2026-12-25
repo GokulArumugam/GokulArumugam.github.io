@@ -75,6 +75,7 @@ a:hover { color: var(--accent); }
 [data-theme="light"] .theme-sun, [data-theme="dark"] .theme-moon { display: none; }
 main { padding: 1.75rem 0 5rem; }
 footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+footer > a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.25em; }
 .footer-links { display: flex; gap: 1.1rem; }
 .footer-links svg { display: block; width: 1.15rem; height: 1.15rem; }
 .link { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }

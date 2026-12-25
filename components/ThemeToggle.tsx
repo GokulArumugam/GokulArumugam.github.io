@@ -5,7 +5,7 @@ import { useEffect } from "react";
 export default function ThemeToggle() {
   useEffect(() => {
     try {
-      document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = localStorage.getItem("color-theme") === "dark" ? "dark" : "light";
     } catch {
       document.documentElement.dataset.theme = "light";
     }
@@ -15,7 +15,7 @@ export default function ThemeToggle() {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem("color-theme", next);
     } catch {
       // The toggle still works when browser storage is unavailable.
     }

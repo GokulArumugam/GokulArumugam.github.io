@@ -25,8 +25,9 @@ npm test      # needs a build; serves out/ and drives it with Playwright
 | --- | --- |
 | Jobs, certifications, education | `lib/experience.ts` |
 | PhonePe work | `components/ImpactStories.tsx` |
-| Notes on upstream pull requests | `lib/opensource.ts` |
+| Notes and logos for upstream pull requests | `lib/opensource.ts`, `public/logos/` |
 | Social links, email, "on repeat" track | `lib/personal.ts` |
+| Answers in the ask box, and `/llms.txt` | `lib/graph.ts` |
 | Tools | `components/Toolbox.tsx` (icons in `public/tools.svg`) |
 | Projects and posts | `content/`, registered in `lib/content.ts` |
 | Colours and type | tokens at the top of `app/globals.css` |

@@ -16,7 +16,7 @@
 .portrait { margin: 0; }
 .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; border-radius: 14px; }
 .portrait figcaption { margin-top: 0.65rem; font-size: 0.875rem; color: var(--muted); }
-.stream { grid-column: 1 / -1; }
+.wide { grid-column: 1 / -1; min-width: 0; }
 
 /* Sections */
 .section { margin-top: clamp(4.5rem, 9vw, 7rem); scroll-margin-top: 2rem; }
@@ -26,6 +26,7 @@
 
 /* Work */
 .panel { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.panel { scroll-margin-top: 1.5rem; }
 .panel + .panel { margin-top: 1rem; }
 .panel h3, .more h3 { margin: 0; font-size: 1.3125rem; font-weight: 640; line-height: 1.3; letter-spacing: -0.012em; }
 .panelCopy p { max-width: 60ch; margin: 0.6rem 0 1.6rem; color: var(--muted); }

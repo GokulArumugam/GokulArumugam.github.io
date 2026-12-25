@@ -1,3 +1,4 @@
+import AskGokul from "@/components/AskGokul";
 import CdcStream from "@/components/CdcStream";
 import DagRail from "@/components/DagRail";
 import Experience from "@/components/Experience";
@@ -17,10 +18,12 @@ export default function HomePage() {
       <div className={styles.content}>
         <section id="top" className={styles.hero} aria-labelledby="home-heading">
           <div className={styles.heroCopy}>
-            <h1 id="home-heading">I build the data pipelines behind <em>India&rsquo;s everyday payments.</em></h1>
+            <h1 id="home-heading">I help AI agents find their way around <em>petabytes of payments data.</em></h1>
             <p>
-              Hi, I&rsquo;m Gokul, a data engineer at PhonePe in Bengaluru. Five-plus years of batch, streaming and
-              &ldquo;quick question, why is this number different from yesterday?&rdquo;
+              Hi, I&rsquo;m Gokul, a data engineer at PhonePe. Currently solving context and knowledge graphs for LLM
+              agents, so they can easily navigate a PB-scale data warehouse and answer natural language questions.
+              Five-plus years of batch, streaming and &ldquo;quick question, why is this number different from
+              yesterday?&rdquo;
             </p>
             <div className={styles.actions}>
               {socials.map((social) => (
@@ -36,7 +39,8 @@ export default function HomePage() {
             <img src="/images/gokul-river.webp" alt="Gokul in a blue jacket by a river in the mountains" width="760" height="1013" fetchPriority="high" />
             <figcaption>On leave. Only checked Airflow twice.</figcaption>
           </figure>
-          <div className={styles.stream}><CdcStream /></div>
+          <div className={styles.wide}><AskGokul /></div>
+          <div className={styles.wide}><CdcStream /></div>
         </section>
 
         <ImpactStories />

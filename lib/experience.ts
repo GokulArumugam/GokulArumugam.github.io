@@ -20,7 +20,7 @@ export const experience: Experience[] = [
     start: "2024-12",
     end: null,
     dates: "Dec 2024 to now",
-    summary: "CDC ingestion, streaming reliability, storage, and lately a fair amount of LLM tooling on top of the warehouse.",
+    summary: "CDC ingestion, streaming reliability, and now context and knowledge graphs so LLM agents can find their way around the warehouse.",
     outcomes: [],
   },
   {

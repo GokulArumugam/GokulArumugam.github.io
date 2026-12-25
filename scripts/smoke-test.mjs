@@ -44,6 +44,7 @@ async function checkActivity() {
   let page = await open("/", { live: newer });
   await page.getByText(`${newer.total} contributions`).waitFor();
   assert.equal(await page.locator("#open-source ol > li").count(), pulls + 1);
+  assert.equal(await page.locator("#open-source li img").count(), pulls, "Every known project has a logo");
   assert(await page.getByText("A pull request without a note").isVisible());
   const cells = await page.locator("#open-source rect").evaluateAll((rects) => rects.map((rect) => [rect.textContent.slice(0, 10), Number(rect.getAttribute("y"))]));
   assert.equal(cells.length, activity.days.length);
@@ -99,6 +100,11 @@ async function checkInteractions() {
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "say_hi" }).click();
   await page.getByText("All tasks done").waitFor();
 
+  // Light for everyone, including people with an old saved preference or a dark system.
+  await page.evaluate(() => localStorage.setItem("theme", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   await page.getByRole("button", { name: "Toggle color theme" }).click();
   await page.reload();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
@@ -112,6 +118,27 @@ async function checkInteractions() {
   }
   await page.close();
   console.log("Job grid, pipeline, section graph, theme and links passed");
+}
+
+async function checkAsk() {
+  const page = await open("/", { width: 390 });
+  const box = page.getByRole("textbox", { name: "Ask about Gokul" });
+  const result = page.locator("[data-found]:not([aria-hidden])").first();
+  for (const [question, answer] of [
+    ["What are you working on?", "Context and knowledge graphs"], ["have you ever used kafka", "Kafka shows up in 2 places"], ["do you know airfow", "Airflow shows up in"],
+    ["What have you built with LLMs?", "without letting it make things up"], ["tell me about note taker", "free macOS app"], ["Any open source?", "Merged fixes in DuckDB"],
+    ["what's your salary", "I’d rather not guess"], ["who are you", "5+ years"], ["how can I hire you", "Email is best"],
+  ]) {
+    await box.fill(question);
+    await box.press("Enter");
+    await result.getByText(answer).waitFor({ timeout: 3000 }).catch(() => assert.fail(`${question}: ${answer}`));
+    assert(!(await overflows(page)), `${question} overflows`);
+  }
+  const text = await (await page.request.get(`${base}/llms.txt`)).text();
+  assert.match(text, /MCP server for Hive \| queries \| Hive/);
+  assert(!text.includes("undefined"));
+  await page.close();
+  console.log("Ask box and llms.txt passed");
 }
 
 /** The scripted visuals: right outcomes, and no panel changes height while it plays. */
@@ -190,7 +217,7 @@ try {
     "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/",
   ];
   // Independent checks share a batch; batches keep the browser from being overloaded.
-  await Promise.all([checkInteractions(), ...[360, 820, 1440].map(checkVisuals)]);
+  await Promise.all([checkInteractions(), checkAsk(), ...[360, 820, 1440].map(checkVisuals)]);
   await Promise.all([checkActivity(), ...[360, 390, 768, 1440].map(checkHome)]);
   await Promise.all([checkDuckDB(), ...routes.map(checkRoute)]);
   assert.deepEqual(errors, [], "No browser errors or failed local requests");

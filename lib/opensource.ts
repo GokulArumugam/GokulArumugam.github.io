@@ -28,3 +28,12 @@ export const pullNotes: Record<string, { title: string; note: string; stack: str
     stack: "Python",
   },
 };
+
+// Logos in public/logos. A repository that isn't listed gets its first letter.
+export const repoLogos: Record<string, string> = {
+  "duckdb/duckdb": "duckdb",
+  "debezium/debezium": "debezium",
+  "snowflakedb/drivers": "snowflake",
+  "dbt-labs/dbt": "dbt",
+  "apache/airflow": "airflow",
+};

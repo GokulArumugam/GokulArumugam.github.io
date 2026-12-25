@@ -2,6 +2,7 @@ import styles from "@/app/home.module.css";
 
 // Icons live in public/tools.svg.
 const groups: { label: string; tools: [name: string, icon?: string][] }[] = [
+  { label: "AI and agents", tools: [["MCP servers", "modelcontextprotocol"], ["Knowledge graphs: Neo4j", "neo4j"], ["RAG pipelines"], ["Vector databases"], ["LLM inference: Ollama, GPT", "ollama"]] },
   { label: "Languages", tools: [["Python", "python"], ["SQL", "generic"], ["T-SQL", "generic"], ["Java", "openjdk"]] },
   { label: "Processing", tools: [["Spark", "apachespark"], ["PySpark", "apachespark"], ["Flink", "apacheflink"], ["MapReduce", "apachehadoop"]] },
   { label: "Streaming and CDC", tools: [["Kafka", "apachekafka"], ["Debezium"], ["RabbitMQ", "rabbitmq"]] },
@@ -10,7 +11,6 @@ const groups: { label: string; tools: [name: string, icon?: string][] }[] = [
   { label: "File formats", tools: [["Parquet", "apacheparquet"], ["Avro", "apacheavro"], ["ORC"]] },
   { label: "Platform", tools: [["HDFS and YARN", "apachehadoop"], ["Docker", "docker"], ["Kubernetes", "kubernetes"], ["GitLab CI/CD", "gitlab"], ["Linux", "linux"]] },
   { label: "Cloud", tools: [["Azure: ADF, ADLS, Blob"], ["Databricks", "databricks"], ["AWS: S3, Glue, EMR"]] },
-  { label: "AI", tools: [["RAG pipelines"], ["Vector databases"], ["LLM inference: Ollama, GPT", "ollama"]] },
   { label: "Practices", tools: [["CDC"], ["ETL and ELT"], ["Schema design"], ["Data quality and reconciliation"], ["Observability"], ["Incident response"]] },
   { label: "Where it all ends up", tools: [["Excel", "generic"]] },
 ];

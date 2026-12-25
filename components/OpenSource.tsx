@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import snapshot from "@/lib/activity.json";
-import { pullNotes } from "@/lib/opensource";
+import { pullNotes, repoLogos } from "@/lib/opensource";
 import styles from "./OpenSource.module.css";
 
 type Day = { date: string; count: number };
@@ -120,9 +120,14 @@ export default function OpenSource() {
       <ol className={styles.pulls}>
         {pulls.map((pull) => {
           const note = pullNotes[pull.url];
+          const logo = repoLogos[pull.repo];
           return (
             <li key={pull.url}>
               <a href={pull.url} target="_blank" rel="noopener noreferrer">
+                <span className={styles.logo} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {logo ? <img src={`/logos/${logo}.svg`} alt="" width="28" height="28" loading="lazy" /> : pull.repo.split("/")[1]?.[0]?.toUpperCase()}
+                </span>
                 <span className={styles.repo}>{pull.repo}<span>#{pull.url.split("/").pop()}</span></span>
                 <span className={styles.what}>
                   <strong>{note?.title ?? pull.title}</strong>

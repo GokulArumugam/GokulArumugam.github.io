@@ -24,10 +24,10 @@ export default function ImpactStories() {
       <p className={styles.lead}>
         That blue box up there is most of it: a config-driven CDC pipeline that takes about 3 TB of changes a day from
         MariaDB and upserts them into Hive, including when somebody changes a schema and forgets to mention it. The rest
-        is keeping it running and making it cheaper.
+        is keeping it running, making it cheaper, and lately, explaining it to agents.
       </p>
 
-      <article className={styles.panel}>
+      <article id="work-mcp" className={styles.panel}>
         <div className={styles.panelCopy}>
           <h3>Ask the warehouse in English</h3>
           <p>
@@ -38,7 +38,7 @@ export default function ImpactStories() {
         <AskWarehouse />
       </article>
 
-      <article className={styles.panel}>
+      <article id="work-streaming" className={styles.panel}>
         <div className={styles.panelCopy}>
           <h3>Streaming jobs that restart themselves</h3>
           <p>
@@ -49,7 +49,7 @@ export default function ImpactStories() {
         <JobGrid />
       </article>
 
-      <article className={styles.panel}>
+      <article id="work-chatbot" className={styles.panel}>
         <TriageChat>
           <div className={styles.panelCopy}>
             <h3>A chatbot for the on-call channel</h3>
@@ -61,14 +61,14 @@ export default function ImpactStories() {
         </TriageChat>
       </article>
 
-      <article className={styles.panel}>
+      <article id="work-context" className={styles.panel}>
         <ContextGraph>
           <div className={styles.panelCopy}>
             <h3>Telling agents what the tables mean</h3>
             <p>
               Give an LLM 400 table names and it will pick one, very confidently. What it&rsquo;s missing is a map: what
-              things are called, where they live, how they join. I built one for people at Bare International, a Neo4j
-              catalog with lineage across 40+ datasets. Agents need it more.
+              things are called, where they live, how they join. That&rsquo;s what I&rsquo;m building now. My
+              first one was for people, a Neo4j catalog across 40+ datasets. People at least ask when they&rsquo;re lost.
             </p>
           </div>
         </ContextGraph>

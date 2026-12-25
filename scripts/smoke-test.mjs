@@ -70,6 +70,7 @@ async function checkHome(width) {
     ["top", "work", "open-source", "career", "skills", "projects", "writing", "off-the-clock", "contact"],
   );
   assert(!(await overflows(page)), `Home overflows at ${width}px`);
+  assert.equal(await page.locator("#skills dd span").count() - await page.locator("#skills dd img").count(), 8, "Every product has a logo; only ideas and practices go without");
   for (const image of await page.locator("img:visible").all()) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate((element) => element.decode());
@@ -166,7 +167,7 @@ async function checkVisuals(width) {
     await button.click();
     await page.waitForTimeout(150); // Let the observer notice it is on screen.
     const heights = (panels[await panel.locator("h3").textContent()] ??= new Set());
-    for (let tick = 0; tick < 95; tick++) {
+    for (let tick = 0; tick < 130; tick++) { // The longest scene is 9 seconds, plus render time between steps.
       await page.clock.runFor(100);
       heights.add(Math.round((await panel.boundingBox()).height));
     }

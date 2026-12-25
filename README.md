@@ -28,7 +28,7 @@ npm test      # needs a build; serves out/ and drives it with Playwright
 | Notes and logos for upstream pull requests | `lib/opensource.ts`, `public/logos/` |
 | Social links, email, "on repeat" track | `lib/personal.ts` |
 | Answers in the ask box, and `/llms.txt` | `lib/graph.ts` |
-| Tools | `components/Toolbox.tsx` (icons in `public/tools.svg`) |
+| Tools | `components/Toolbox.tsx` (logos in `public/logos/`) |
 | Projects and posts | `content/`, registered in `lib/content.ts` |
 | Colours and type | tokens at the top of `app/globals.css` |
 

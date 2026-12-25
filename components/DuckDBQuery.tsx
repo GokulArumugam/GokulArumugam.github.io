@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type * as DuckDB from "@duckdb/duckdb-wasm";
+import { startDuckDB } from "@/lib/duckdb";
 
 export interface DuckDBQueryProps {
   initialQuery?: string;
@@ -83,32 +84,13 @@ export default function DuckDBQuery({
     setStatus("loading");
     setError(null);
     initialisingRef.current = (async () => {
-      // Dynamic import so duckdb-wasm stays out of the initial page bundle but
-      // still goes through the bundler (its dist .mjs has bare imports like
-      // "apache-arrow" that a plain browser import cannot resolve). The wasm
-      // and worker binaries are served from /public.
-      const duckdb = await import("@duckdb/duckdb-wasm");
-      const bundle = await duckdb.selectBundle({
-        // mvp is required by the type; point it at the eh assets rather than
-        // shipping a second 41MB wasm for pre-2022 browsers
-        mvp: {
-          mainModule: "/duckdb/duckdb-eh.wasm",
-          mainWorker: "/duckdb/duckdb-browser-eh.worker.js",
-        },
-        eh: {
-          mainModule: "/duckdb/duckdb-eh.wasm",
-          mainWorker: "/duckdb/duckdb-browser-eh.worker.js",
-        },
-      });
-      const worker = new Worker(bundle.mainWorker!);
-      const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
-      await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+      const [{ DuckDBDataProtocol }, db] = await Promise.all([import("@duckdb/duckdb-wasm"), startDuckDB()]);
       await Promise.all(
         dataFiles.map((file) =>
           db.registerFileURL(
             `/data/${file}`,
             `${window.location.origin}/data/${file}`,
-            duckdb.DuckDBDataProtocol.HTTP,
+            DuckDBDataProtocol.HTTP,
             false,
           ),
         ),

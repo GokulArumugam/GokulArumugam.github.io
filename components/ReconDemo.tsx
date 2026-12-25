@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type * as DuckDB from "@duckdb/duckdb-wasm";
+import { startDuckDB } from "@/lib/duckdb";
 
 const TRANSACTION_COUNT = 3_000;
 const SEED = 42;
@@ -209,14 +210,7 @@ export default function ReconDemo() {
 
     setStatus("loading");
     initialisingRef.current = (async () => {
-      const duckdb = await import("@duckdb/duckdb-wasm");
-      const bundle = await duckdb.selectBundle({
-        mvp: { mainModule: "/duckdb/duckdb-eh.wasm", mainWorker: "/duckdb/duckdb-browser-eh.worker.js" },
-        eh: { mainModule: "/duckdb/duckdb-eh.wasm", mainWorker: "/duckdb/duckdb-browser-eh.worker.js" },
-      });
-      const worker = new Worker(bundle.mainWorker!);
-      const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
-      await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+      const db = await startDuckDB();
       dbRef.current = db;
       setStatus("ready");
       return db;

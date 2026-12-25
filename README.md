@@ -1,53 +1,50 @@
-# Gokul Arumugam / Portfolio
+# Gokul Arumugam, portfolio
 
-An editorial data engineering portfolio: PhonePe case studies, a date-scaled career chart, open-source projects, technical writing, and life outside the terminal.
+Source for [gokularumugam.github.io](https://gokularumugam.github.io/) and [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/). Next.js App Router, TypeScript, MDX and plain CSS, exported as static files. No backend.
 
-Next.js App Router, TypeScript, MDX, and CSS. Fully static: the same `out/` artifact runs on GitHub Pages and Vercel. Existing project and blog URLs are preserved; trailing-slash directories support direct loads on static hosts.
+## Develop
 
-## Local Development
-
-Use Node.js 22 or later.
+Node.js 22 or later.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For the production version:
+Before pushing:
 
 ```sh
 npm run lint
 npm run build
-npx playwright install chromium
-npm test
-npm start
+npm test      # needs a build; serves out/ and drives it with Playwright
 ```
 
-`npm start` serves the static export at http://localhost:3000. The smoke test starts its own server, checks routes, links, responsive overflow, case-study toggles, and theme persistence, and saves screenshots in ignored `test-results/`.
+## Where things are
 
-## Content
+| To change | Edit |
+| --- | --- |
+| Jobs, certifications, education | `lib/experience.ts` |
+| PhonePe work | `components/ImpactStories.tsx` |
+| Notes on upstream pull requests | `lib/opensource.ts` |
+| Social links, email, "on repeat" track | `lib/personal.ts` |
+| Tools | `components/Toolbox.tsx` (icons in `public/tools.svg`) |
+| Projects and posts | `content/`, registered in `lib/content.ts` |
+| Resume | `public/Gokul-Arumugam-Resume.pdf` (this copy leaves out the phone number) |
+| Colours and type | tokens at the top of `app/globals.css` |
 
-- `app/page.tsx`: homepage structure and introduction.
-- `app/home.module.css`: editorial design and mobile layouts.
-- `lib/experience.ts`: employers, role dates, outcomes, education, and certifications.
-- `components/Experience.tsx`: proportional career chart and accessible role list. "Present" advances each time the site is built.
-- `components/ImpactStories.tsx`: PhonePe stories and illustrative diagrams. Metrics come from the supplied resume, not live monitoring.
-- `content/projects/`, `content/posts/`: existing MDX pages; register additions in `lib/content.ts`.
-- `lib/personal.ts`, `lib/writing.ts`: social links, personal preferences, and writing links.
-- `public/images/`, `public/videos/`: retained personal photos and Atlas demo.
+The pipeline animation is `components/CdcStream.tsx`, the job grid is `components/JobGrid.tsx`, and the section graph on the left is `components/DagRail.tsx`. They illustrate the work and aren't connected to anything real.
 
-The actual resume PDF was not supplied, so there is deliberately no download button. Add an approved PDF under `public/` before adding one. The phone number is not published by this redesign.
+## GitHub activity
 
-## GitHub Pages
+`scripts/fetch-activity.mjs` collects the contribution calendar and every public pull request to other people's repositories. New pull requests appear by themselves; add an entry to `lib/opensource.ts` to give one a plain-language title and note.
 
-The intended primary address is https://gokularumugam.github.io/.
+GitHub Actions runs it on every push and every six hours and publishes `/data/contributions.json`. Both sites read that file in the browser and fall back to `lib/activity.json` if they can't.
 
-In the repository's **Settings > Pages**, select **GitHub Actions** as the source. The existing `.github/workflows/deploy.yml` installs dependencies, lints, builds, and deploys `out/` on pushes to `main` or manual dispatch. No repository subpath is needed for this user-site repository.
+## Deploying
 
-## Vercel
+The same code lives in two repositories:
 
-Import **GokulArumugam/GokulArumugam.github.io** into Vercel, or connect an existing Vercel project to that repository. Use the root directory and Node.js 22. `vercel.json` selects static hosting (Other framework), `npm run build`, and `out/` as the output. There are no server functions, paid services, or required environment variables.
+- `GokulArumugam.github.io` deploys to GitHub Pages through `.github/workflows/pages.yml`.
+- `portfolio-site` is the repository connected to Vercel. `vercel.json` has the build settings.
 
-Both hosts build from the same branch. A Vercel address is assigned when the project is deployed; none is assumed here. Local changes do not publish until they are committed and pushed, or explicitly deployed through the Vercel CLI.
-
-GitHub contribution data refreshes on every Pages build and a six-hour Actions schedule (which GitHub may delay). Pages supplies its workflow token and publishes `/data/contributions.json`. Both sites fetch that public snapshot in the browser, retaining their bundled data on failure. Vercel needs no GitHub secret. Sync times remain visible; failed authenticated refreshes fail CI instead of silently reporting success. Never commit credentials.
+Push `main` to both. Commits carry Gokul's name only, with no co-author trailers.

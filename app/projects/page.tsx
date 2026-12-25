@@ -1,22 +1,23 @@
 import Link from "next/link";
 import { getProjects } from "@/lib/content";
 
-export const metadata = { title: "Projects — Gokul Arumugam" };
+export const metadata = { title: "Projects" };
 
 export default function ProjectsPage() {
   return (
     <section>
-      <div className="eyebrow">Selected systems</div>
-      <h1 className="page-title">Projects</h1>
+      <div className="page-intro">
+        <h1>Projects</h1>
+        <p>Side projects, written up with the decisions, the failure modes and the parts that broke.</p>
+      </div>
       <div className="listing">
         {getProjects().map((project) => (
-          <Link className="listing-item" href={`/projects/${project.slug}`} key={project.slug}>
+          <Link href={`/projects/${project.slug}/`} key={project.slug}>
             <span className="listing-meta">{project.metadata.metric}</span>
-            <span>
+            <div>
               <strong>{project.metadata.title}</strong>
               <p>{project.metadata.description}</p>
-            </span>
-            <span className="arrow" aria-hidden="true">→</span>
+            </div>
           </Link>
         ))}
       </div>

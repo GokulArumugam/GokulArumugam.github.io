@@ -16,15 +16,10 @@ export const socials = [
   },
 ];
 
-export const typewriterLines = [
-  "Data engineer at PhonePe.",
-  "Self-taught, no CS degree.",
-  "Simple systems that scale.",
-  "F1 on Sundays. NBA at 6 AM.",
-];
+export const email = "gokularumugam64@gmail.com";
+export const resume = "/Gokul-Arumugam-Resume.pdf";
 
-// Your "on repeat" track — edit whenever the rotation changes.
-// Leave title empty to show the generic line instead.
+// The "on repeat" track. Edit whenever the rotation changes.
 export const nowPlaying = {
   title: "Uptown Funk",
   artist: "Mark Ronson ft. Bruno Mars",

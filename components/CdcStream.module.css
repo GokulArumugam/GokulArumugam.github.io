@@ -1,0 +1,16 @@
+.stream { margin: 0; padding: clamp(1.1rem, 2.6vw, 1.9rem); border-radius: 14px; background: #1a43c4; color: #fff; }
+:global([data-theme="dark"]) .stream { background: #17337f; }
+.labels { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; color: #d9e3ff; }
+.labels p { margin: 0; }
+.labels strong { color: #fff; font-weight: 600; }
+.canvas { display: block; width: 100%; height: clamp(220px, 27vw, 300px); margin: 1rem 0 1.1rem; }
+.stream figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 2rem; font-size: 0.875rem; line-height: 1.55; color: #d9e3ff; }
+.stream figcaption > span:first-child { max-width: 60ch; }
+.counter { display: inline-block; min-width: 4.2em; color: #fff; font: 500 1rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.key { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+.key i { width: 9px; height: 5px; background: #ffbe5c; }
+@media (max-width: 620px) {
+  .labels { font-size: 0.8125rem; line-height: 1.35; }
+  .labels p:nth-child(2) { text-align: center; }
+  .labels p:last-child { text-align: right; }
+}

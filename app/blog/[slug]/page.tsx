@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPost, getPosts } from "@/lib/content";
+import { formatDate, getPost, getPosts } from "@/lib/content";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const post = getPost((await params).slug);
-  return post ? { title: `${post.metadata.title} — Gokul Arumugam`, description: post.metadata.description } : {};
+  return post ? { title: post.metadata.title, description: post.metadata.description } : {};
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -22,7 +22,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <article className="prose">
-      <div className="eyebrow">Blog · {post.metadata.date}</div>
+      <div className="prose-meta">{formatDate(post.metadata.date)}</div>
       <Content />
     </article>
   );

@@ -6,7 +6,6 @@ declare module "*.mdx" {
     description: string;
     date?: string;
     metric?: string;
-    kind?: "project" | "post";
   };
 
   const MDXContent: ComponentType;

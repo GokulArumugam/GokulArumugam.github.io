@@ -4,7 +4,6 @@ import styles from "@/app/home.module.css";
 export default function Experience() {
   // This server component is statically rendered: Present ends at the build date.
   const now = new Date();
-  const recentFirst = [...experience].sort((a, b) => b.start.localeCompare(a.start));
   const start = Math.min(...experience.map((role) => Date.parse(`${role.start}-01T00:00:00Z`)));
   const end = now.getTime();
   const chartLeft = 200;
@@ -18,15 +17,11 @@ export default function Experience() {
 
   return (
     <section id="career" className={styles.section} aria-labelledby="career-heading">
-      <div className={styles.sectionHeading}>
-        <span className={styles.sectionNumber} aria-hidden="true">03</span>
-        <h2 id="career-heading">How I got here.</h2>
-        <span className={styles.sectionAside}>Nov 2020 to today</span>
-      </div>
-      <div className={styles.sectionIntro}>
-        <p className={styles.largeIntro}>Commerce degree.<br />Slight detour into data.</p>
-        <p>I started with SQL and dashboards, then got curious about everything upstream. A few years later, here we are. Most recent stop first.</p>
-      </div>
+      <h2 id="career-heading">How I got here</h2>
+      <p className={styles.lead}>
+        Commerce degree, then SQL and dashboards, then a growing suspicion that the interesting problems were all
+        upstream of the dashboard.
+      </p>
 
       <figure className={styles.careerChart}>
         <svg viewBox="0 0 1000 245" role="img" aria-labelledby="career-chart-title career-chart-description">
@@ -41,7 +36,7 @@ export default function Experience() {
               </g>
             );
           })}
-          {recentFirst.map((role, index) => {
+          {experience.map((role, index) => {
             const x = position(Date.parse(`${role.start}-01T00:00:00Z`));
             const right = position(role.end ? Date.parse(`${role.end}-01T00:00:00Z`) : end);
             const y = 61 + index * 62;
@@ -49,42 +44,49 @@ export default function Experience() {
               <g key={role.id}>
                 <text x="0" y={y + 22} className={styles.chartCompany}>{role.company}</text>
                 <rect x={x} y={y} width={right - x} height="34" rx="2" className={role.end ? styles.chartBar : styles.chartBarCurrent} />
-                <text x={x + 12} y={y + 22} className={styles.chartBarLabel}>{role.title}</text>
+                <text x={x + 12} y={y + 22} className={styles.chartBarLabel}>{role.title.split(",")[0]}</text>
               </g>
             );
           })}
           <line x1={chartLeft + chartWidth} x2={chartLeft + chartWidth} y1="39" y2="220" className={styles.chartToday} />
         </svg>
-        <figcaption>Latest chapter first. Bar lengths show time in each role, through <time dateTime={now.toISOString().slice(0, 10)}>{asOf}</time>.</figcaption>
       </figure>
 
       <ol className={styles.careerList}>
-        {recentFirst.map((role, index) => (
-          <li key={role.id} id={`career-${role.id}`} className={styles.careerEntry}>
+        {experience.map((role) => (
+          <li key={role.id} id={`career-${role.id}`}>
             <div className={styles.careerMeta}>
-              <span className={styles.eyebrow}>Chapter 0{recentFirst.length - index}{!role.end && " / Current"}</span>
               <p>{role.dates}</p>
-              <span>{role.location}</span>
+              <p>{role.location}</p>
             </div>
-            <article>
-              <h3>{role.company}<span>{role.title}</span></h3>
-              <p className={styles.roleFocus}>{role.focus}</p>
-              <ul>{role.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-              {!role.end && <a className={styles.textLink} href="#work">Explore the case studies <span aria-hidden="true">&#8599;</span></a>}
-            </article>
+            <div>
+              <h3>{role.company}</h3>
+              <p className={styles.roleTitle}>{role.title}</p>
+              <p>{role.summary}</p>
+              {role.outcomes.length > 0
+                ? <ul>{role.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
+                : <p><a className={styles.link} href="#work">All of that is in the section above</a></p>}
+            </div>
           </li>
         ))}
       </ol>
 
       <div className={styles.credentials}>
         <div>
-          <h3 className={styles.eyebrow}>The starting point</h3>
-          <p className={styles.degree}>{education.degree}</p>
-          <p>{education.school}<br />{education.location}</p>
+          <h3>Certifications</h3>
+          <ul>
+            {certifications.map((certificate) => (
+              <li key={certificate.url}>
+                <a className={styles.link} href={certificate.url} target="_blank" rel="noopener noreferrer">{certificate.name}</a>
+                <span>{certificate.issuer}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div>
-          <h3 className={styles.eyebrow}>Continued learning</h3>
-          <ul>{certifications.map((certificate) => <li key={certificate}>{certificate}</li>)}</ul>
+          <h3>Education</h3>
+          <p>{education.degree}<br />{education.school}</p>
+          <p>Turns out debits equal credits is also a data quality check.</p>
         </div>
       </div>
     </section>

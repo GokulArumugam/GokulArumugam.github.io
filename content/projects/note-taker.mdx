@@ -1,0 +1,61 @@
+export const metadata = {
+  title: "Note Taker",
+  description: "A local-first macOS app with Markdown notes on one side and an architecture board on the other. Free, open source, Rust core.",
+  metric: "macOS, Rust and React",
+};
+
+# Note Taker
+
+I take notes while learning systems, and half of those notes want to be a diagram. That meant one app for text, another for boxes and arrows, and a folder of screenshots called `final_v2` connecting the two. Note Taker puts both in one window. Text on the left, a board on the right, one board per note.
+
+![Note Taker with a note and a SQL block on the left and a batch pipeline diagram on the right](/images/note-taker-dark.webp)
+
+[Download the latest release for macOS](https://github.com/GokulArumugam/note-taker/releases/latest) or [read the code on GitHub](https://github.com/GokulArumugam/note-taker). It runs on macOS 11 and later, on Apple Silicon and Intel.
+
+## What it does
+
+- **Notes are plain `.md` files** in a folder you choose. If you stop using the app tomorrow, you still have your notes.
+- **Code blocks for people who write SQL in their notes.** Python, SQL, Scala, Rust, YAML and more, with highlighting and a copy button.
+- **A board for every note.** Freehand ink, shapes, straight and curved arrows, text, undo, and PNG export.
+- **127 icons** for Spark, Kafka, Airflow, Hive, Flink, Snowflake, Iceberg and the rest of the logo wall.
+- **No account and no network calls.** It has nothing to sync and nobody to tell.
+
+![The asset library open over the board, showing Spark, Kafka, Databricks, Snowflake and Airflow icons](/images/note-taker-assets.webp)
+
+## How it's built
+
+The shell is Tauri 2. React and TypeScript handle the interface, and a Rust core owns everything that touches disk.
+
+| Part | What it's responsible for |
+| --- | --- |
+| Editor | Tiptap, with Markdown written out only when you pause, not on every keystroke |
+| Board | A custom 2D canvas engine that draws only when something changes |
+| Vault (Rust) | Atomic writes: temp file, `fsync`, rename |
+| Search (Rust) | An in-memory index, updated as notes change |
+
+## Things that were harder than expected
+
+**Not damaging other people's files.** Early versions could open a note written by another app and rewrite it on save, losing tables and front matter along the way. Now any block you don't edit is saved back exactly as it was. For a notes app that is the whole job, and I got it wrong the first time.
+
+**Two apps, one file.** If a note changed somewhere else while you were editing it, both versions survive and one becomes a "conflict copy". Same idea as late-arriving data: keep it, label it, let a human decide.
+
+**Typing in very long notes.** Turning the document into Markdown on every keypress is fine until the note is long. Doing it when you pause fixed that.
+
+## Numbers
+
+Measured on an Apple Silicon Mac, version 2.0 against 1.0. The full method is in [PERF.md](https://github.com/GokulArumugam/note-taker/blob/main/PERF.md).
+
+| | v1.0 | v2.0 |
+| --- | --- | --- |
+| Full-text search over 606 notes | 22 ms | 0.38 ms |
+| JS heap with a 281k-character note open | 35.6 MB | 19.6 MB |
+| Typing in that note, p95 | 14.3 ms | 11.9 ms |
+| Panning a board with 1,000 elements | 60 fps | 60 fps |
+
+## Install
+
+```bash
+zsh <(curl -fsSL https://raw.githubusercontent.com/GokulArumugam/note-taker/main/scripts/install.sh)
+```
+
+Or take the DMG from the [releases page](https://github.com/GokulArumugam/note-taker/releases/latest). If macOS says it can't verify the app, the README explains what to click.

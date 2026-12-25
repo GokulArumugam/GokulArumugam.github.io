@@ -2,135 +2,163 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
-import contributions from "../lib/contributions.json" with { type: "json" };
+import activity from "../lib/activity.json" with { type: "json" };
 
-const base = "http://127.0.0.1:4173";
-const server = spawn(process.execPath, ["node_modules/serve/build/main.js", "out", "-l", "tcp://127.0.0.1:4173", "--no-clipboard"], { stdio: "ignore" });
+const base = "http://127.0.0.1:4174";
+const liveUrl = "https://gokularumugam.github.io/data/contributions.json";
+const server = spawn(process.execPath, ["node_modules/serve/build/main.js", "out", "-l", "tcp://127.0.0.1:4174", "--no-clipboard"], { stdio: "ignore" });
 let browser;
 
-try {
-  let ready = false;
+async function waitForServer() {
   for (let attempt = 0; attempt < 50; attempt++) {
     try {
-      ready = (await fetch(base)).ok;
-      if (ready) break;
-    } catch { /* Wait for the static preview server. */ }
+      if ((await fetch(base)).ok) return;
+    } catch { /* Not up yet. */ }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  assert(ready, "Static export must be built before running the smoke test");
-  await mkdir("test-results", { recursive: true });
-  browser = await chromium.launch();
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  assert.fail("Run npm run build before npm test");
+}
+
+const errors = [];
+async function open(path, { width = 1440, live = "offline", motion = "reduce" } = {}) {
+  const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: motion });
+  page.on("pageerror", (error) => errors.push(`${path}: ${error.message}`));
   page.on("response", (response) => {
-    if (response.url().startsWith(base) && response.status() >= 400) {
-      errors.push(`${response.status()} ${response.url()}`);
-    }
+    if (response.url().startsWith(base) && response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
+  await page.route(liveUrl, (route) => (live === "offline" ? route.abort() : route.fulfill({ json: live })));
+  assert.equal((await page.goto(base + path)).status(), 200, path);
+  return page;
+}
+const overflows = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 
-  const contributionUrl = "https://gokularumugam.github.io/data/contributions.json";
-  const updated = structuredClone(contributions);
-  updated.generatedAt = new Date(Date.parse(contributions.generatedAt) + 60000).toISOString();
-  updated.days[updated.days.length - 1].count += 1;
-  updated.total += 1;
-  updated.max = Math.max(updated.max, updated.days.at(-1).count);
-  await page.route(contributionUrl, (route) => route.fulfill({ json: updated }));
-  await page.goto(base);
-  await page.waitForFunction((total) => document.querySelector('.gh-chart-meta')?.textContent?.startsWith(`${total} contributions`), updated.total);
-  const cells = await page.locator('.gh-day').evaluateAll((rects) => rects.map((rect) => ({date: rect.querySelector('title').textContent.slice(0, 10), y: Number(rect.getAttribute('y'))})));
-  for (const cell of cells) assert.equal(cell.y, 18 + new Date(`${cell.date}T00:00:00Z`).getUTCDay() * 14);
-  await page.unroute(contributionUrl);
-  await page.route(contributionUrl, (route) => route.fulfill({ json: { ...updated, days: [] } }));
-  await page.goto(base);
-  await page.waitForTimeout(250);
-  assert((await page.locator('.gh-chart-meta').textContent()).startsWith(`${contributions.total} contributions`));
-  await page.unroute(contributionUrl);
-  await page.route(contributionUrl, (route) => route.abort());
-  await page.goto(base);
-  assert((await page.locator('.gh-chart-meta').textContent()).startsWith(`${contributions.total} contributions`));
-  console.log('Contributions: newer snapshot, malformed response, offline fallback, and UTC weekday alignment passed');
+async function checkActivity() {
+  const newer = structuredClone(activity);
+  newer.generatedAt = new Date(Date.parse(activity.generatedAt) + 60000).toISOString();
+  newer.days.at(-1).count += 1;
+  newer.total += 1;
+  newer.max = Math.max(newer.max, newer.days.at(-1).count);
+  newer.pulls.unshift({ url: "https://github.com/apache/iceberg/pull/1", repo: "apache/iceberg", title: "A pull request without a note", created: "2026-12-24", merged: null });
+  const pulls = activity.pulls.length;
 
-  for (const width of [360, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    assert.equal((await page.goto(base)).status(), 200);
-    await page.evaluate(() => document.fonts.ready);
-    await page.locator("#home-heading").waitFor();
-    assert.equal(await page.locator("h1").count(), 1);
-    assert(!(await page.locator("body").innerText()).includes("PSE"));
-    assert.equal(await page.locator('nav[aria-label="Companies and career entries"] + section').getAttribute("id"), "skills");
-    assert.deepEqual(await page.locator('#career li[id^="career-"]').evaluateAll((roles) => roles.map((role) => role.id)), ["career-phonepe", "career-bare-international", "career-ttk-services"]);
-    assert.deepEqual(await page.locator('#career svg g:has(rect)').evaluateAll((rows) => rows.map((row) => row.querySelector("text").textContent)), ["PhonePe", "Bare International", "TTK Services"]);
-    assert.deepEqual(await page.locator('#career svg g:has(rect)').evaluateAll((rows) => rows.map((row) => row.querySelector("text:last-child").textContent)), ["Data Engineer", "Analytical Engineer", "Data Analyst"]);
-    assert.equal(await page.locator('#home-heading').evaluate((heading) => getComputedStyle(heading).animationName), "none");
-    assert(await page.locator("#career-phonepe").isVisible());
-    assert(await page.locator("#career-bare-international").isVisible());
-    assert(await page.locator("#career-ttk-services").isVisible());
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-    assert(!overflow, `Homepage overflows at ${width}px`);
-    const missingImages = await page.locator("img").evaluateAll((images) => images.filter((image) => image.complete && !image.naturalWidth).map((image) => image.src));
-    assert.deepEqual(missingImages, []);
-    for (const details of await page.locator("#work details").all()) {
-      await details.locator("summary").focus();
-      await page.keyboard.press("Enter");
-      assert(await details.evaluate((element) => element.open), "Keyboard expands the case study");
-      await page.keyboard.press("Enter");
-      assert(!(await details.evaluate((element) => element.open)));
-    }
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.screenshot({ path: `test-results/home-${width}.png` });
-    console.log(`Homepage ${width}px: layout, images, and keyboard interaction passed`);
+  let page = await open("/", { live: newer });
+  await page.getByText(`${newer.total} contributions`).waitFor();
+  assert.equal(await page.locator("#open-source ol > li").count(), pulls + 1);
+  assert(await page.getByText("A pull request without a note").isVisible());
+  const cells = await page.locator("#open-source rect").evaluateAll((rects) => rects.map((rect) => [rect.textContent.slice(0, 10), Number(rect.getAttribute("y"))]));
+  assert.equal(cells.length, activity.days.length);
+  for (const [date, y] of cells) assert.equal(y, 18 + new Date(`${date}T00:00:00Z`).getUTCDay() * 14, "Calendar rows match weekdays");
+  await page.close();
+
+  for (const live of ["offline", { ...newer, days: [] }, { ...newer, total: newer.total + 1 }, null]) {
+    page = await open("/", { live });
+    await page.waitForTimeout(200);
+    assert(await page.getByText(`${activity.total} contributions`).isVisible(), "Bad data keeps the bundled snapshot");
+    assert.equal(await page.locator("#open-source ol > li").count(), pulls);
+    await page.close();
   }
+  console.log("Activity: live refresh, new pull request, malformed data and offline fallback passed");
+}
+
+async function checkHome(width) {
+  const page = await open("/", { width });
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator("h1").count(), 1);
+  assert.deepEqual(
+    await page.locator("section[id]").evaluateAll((sections) => sections.map((section) => section.id)),
+    ["top", "work", "open-source", "career", "projects", "skills", "writing", "off-the-clock", "contact"],
+  );
+  assert(!(await overflows(page)), `Home overflows at ${width}px`);
+  for (const image of await page.locator("img:visible").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((element) => element.decode());
+  }
+  const video = await page.locator("video").boundingBox();
+  assert(video.height < video.width, "Video keeps its shape");
+  await page.screenshot({ path: `test-results/home-${width}.png`, fullPage: true });
+  await page.close();
+  console.log(`Home ${width}px passed`);
+}
+
+async function checkInteractions() {
+  const page = await open("/", { motion: "no-preference" });
+  const failed = page.locator('#work i[data-state="failed"]');
+  await page.getByRole("button", { name: "Kill 25" }).click();
+  assert.equal(await failed.count(), 25);
+  await page.waitForFunction(() => document.querySelectorAll('#work i[data-state="running"]').length === 200, null, { timeout: 8000 });
+  assert(await page.getByText("25 killed, 0 people woken up.").isVisible());
+
+  // The pipeline canvas moves, and the counter counts.
+  await page.evaluate(() => scrollTo(0, 0));
+  const pixels = () => page.locator("canvas").evaluate((canvas) => canvas.toDataURL());
+  const before = await pixels();
+  await page.waitForTimeout(300);
+  assert.notEqual(await pixels(), before);
+  assert.match(await page.locator("figcaption strong").first().textContent(), /^[1-9]\d* MB$|GB$/);
+
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "say_hi" }).click();
+  await page.getByText("All tasks done").waitFor();
+
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
 
   const links = await page.locator("a[href]").evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
   for (const href of new Set(links)) {
     const url = new URL(href);
     if (url.origin !== base) continue;
-    assert((await page.request.get(url.href)).ok(), `Broken internal link: ${href}`);
-    if (url.pathname === "/" && url.hash) {
-      assert(await page.locator(`[id="${url.hash.slice(1)}"]`).count(), `Missing anchor: ${href}`);
-    }
+    assert((await page.request.get(url.href)).ok(), `Broken link: ${href}`);
+    if (url.pathname === "/" && url.hash) assert(await page.locator(`[id="${url.hash.slice(1)}"]`).count(), `Missing anchor: ${href}`);
   }
+  await page.close();
+  console.log("Job grid, pipeline, section graph, theme and links passed");
+}
 
-  await page.getByRole("button", { name: "Toggle color theme" }).click();
-  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-  await page.screenshot({ path: "test-results/home-dark.png" });
-  await page.getByRole("button", { name: "Toggle color theme" }).click();
-  await page.locator("#work").screenshot({ path: "test-results/work.png" });
-  await page.locator("#career").screenshot({ path: "test-results/career.png" });
-  await page.locator('.offclock-grid').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => [...document.querySelectorAll('.offclock-grid img')].every((image) => image.complete && image.naturalWidth > 0));
-  await page.locator('.nba-card img').evaluate((image) => image.decode());
-  assert.equal(await page.locator('.nba-card img').evaluate((image) => image.naturalWidth), 1080);
-  await page.locator('.f1-card img').evaluate((image) => image.decode());
-  assert.equal(await page.locator('.f1-card img').evaluate((image) => image.naturalWidth), 1000);
-  await page.locator('.offclock-grid').screenshot({ path: "test-results/off-clock.png" });
-
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(base);
-  await page.locator('#home-heading').evaluate(async (heading) => {
-    await Promise.all(heading.getAnimations().map((animation) => animation.finished));
-  });
-  assert.equal(await page.locator('#home-heading').evaluate((heading) => getComputedStyle(heading).opacity), "1");
-  await page.locator('#work summary').first().click();
-  assert(await page.locator('#work details').first().evaluate((element) => element.open));
-  await page.emulateMedia({ reducedMotion: "reduce" });
-
-  const routes = ["/projects/", "/projects/atlas/", "/projects/real-time-wikipedia-edits-pipeline/", "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/"];
-  for (const route of routes) {
-    for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: 1000 });
-      assert.equal((await page.goto(`${base}${route}`)).status(), 200, route);
-      assert.equal(await page.locator("h1").count(), 1, route);
-      assert(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${route} overflows at ${width}px`);
-    }
-    console.log(`Direct route ${route}: mobile and desktop passed`);
+async function checkRoute(path) {
+  for (const width of [390, 1440]) {
+    const page = await open(path, { width });
+    assert.equal(await page.locator("h1").count(), 1, path);
+    assert(!(await overflows(page)), `${path} overflows at ${width}px`);
+    await page.close();
   }
-  assert.deepEqual(errors, [], "No browser exceptions or failed local requests");
-  console.log("All smoke checks passed. Screenshots: test-results/");
+  console.log(`${path} passed`);
+}
+
+async function checkDuckDB() {
+  let page = await open("/projects/payments-reconciliation-engine/");
+  await page.getByRole("button", { name: "Reconcile" }).click();
+  const rows = page.getByLabel("Exceptions by class").locator("tbody tr");
+  await rows.first().waitFor({ timeout: 30000 });
+  for (const row of await rows.allInnerTexts()) {
+    const [name, expected, found] = row.split("\t");
+    assert.equal(found, expected, `${name}: every injected defect is found`);
+  }
+  await page.close();
+
+  page = await open("/projects/real-time-wikipedia-edits-pipeline/");
+  // The presets fetch DuckDB's parquet extension from the internet, so test with plain SQL.
+  await page.locator("#duckdb-sql").fill("SELECT 40 + 2 AS answer");
+  await page.getByRole("button", { name: "Run query" }).click({ timeout: 30000 });
+  await page.getByLabel("Query results").getByText("42").waitFor({ timeout: 30000 });
+  await page.close();
+  console.log("DuckDB demos passed");
+}
+
+try {
+  await waitForServer();
+  await mkdir("test-results", { recursive: true });
+  // Set CHROMIUM_PATH to use a browser that is already installed.
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const routes = [
+    "/projects/", "/projects/note-taker/", "/projects/atlas/", "/projects/real-time-wikipedia-edits-pipeline/",
+    "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/",
+  ];
+  await checkInteractions();
+  await Promise.all([checkActivity(), ...[360, 390, 768, 1440].map(checkHome)]);
+  await Promise.all(routes.map(checkRoute));
+  await checkDuckDB();
+  assert.deepEqual(errors, [], "No browser errors or failed local requests");
+  console.log("All smoke checks passed");
 } finally {
   await browser?.close();
   server.kill();

@@ -2,13 +2,9 @@ export const metadata = {
   title: "A real-time lakehouse on a laptop: streaming Wikipedia edits end to end",
   description: "The failures that shaped a local-first Wikimedia streaming pipeline.",
   date: "2026-07-10",
-  kind: "post",
-  owner: "Gokul",
 };
 
 # A real-time lakehouse on a laptop: streaming Wikipedia edits end to end
-
-By Gokul Arumugam
 
 I wanted a small pipeline with real streaming failure modes, not a diagram that became impressive only after the words “exactly once” were added to it. The result is a local lakehouse that reads Wikimedia recent changes over SSE, lands raw events in Redpanda, processes them with Spark Structured Streaming, and writes Iceberg tables on MinIO for Grafana and browser-side exploration.
 

@@ -161,7 +161,7 @@ export default function ArchitectureDiagram({
   return (
     <section className="architecture" aria-label={ariaLabel}>
       <div className="architecture-toolbar">
-        <div><span className="eyebrow">Interactive system map</span><p>{showReplay ? "Click a component to inspect its trade-offs, then replay a captured event slice." : "Click a component to inspect its trade-offs."}</p></div>
+        <div><p>{showReplay ? "Click a component to inspect its trade-offs, then replay a captured event slice." : "Click a component to inspect its trade-offs."}</p></div>
         {showReplay && <button type="button" className="replay-button" onClick={() => void replay()} disabled={isReplaying}>
           {isReplaying ? "Replaying…" : "Replay 1,200 events"}
         </button>}
@@ -208,8 +208,8 @@ export default function ArchitectureDiagram({
           ))}
         </div>
         <aside className="architecture-panel" aria-live="polite">
-          <span className="eyebrow">{selectedNode.title}</span>
-          <h3>{selectedNode.subtitle}</h3>
+          <h3>{selectedNode.title}</h3>
+          <p>{selectedNode.subtitle}</p>
           <dl>
             <div><dt>What</dt><dd>{selectedNode.what}</dd></div>
             <div><dt>Why</dt><dd>{selectedNode.why}</dd></div>

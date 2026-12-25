@@ -4,21 +4,20 @@ import ReconDemo from "@/components/ReconDemo";
 export const metadata = {
   title: "Payments Reconciliation Engine",
   description: "A deterministic, SQL-first reconciler for switch-ledger attempts and T+1 bank settlements.",
-  metric: "1M pairs · <5s",
-  kind: "project",
+  metric: "1M pairs in under 5s",
 };
 
 # Payments Reconciliation Engine
 
-Every digital payment leaves two paper trails: one in the switch (the system that processed the attempt) and one in the bank file (that settles the actual money a day later). They should match. Sometimes they don't. This engine finds every mismatch — across a million records — in under five seconds.
+Every digital payment leaves two paper trails: one in the switch (the system that processed the attempt) and one in the bank file (that settles the actual money a day later). They should match. This engine goes through a million of them in under five seconds and lists the ones that don't.
 
-**In plain terms:** think of it as the accountant who checks your wallet against your bank statement every single day, except your wallet has a million entries and the bank statement refuses to arrive on time. Payments go missing, get recorded twice, or settle for slightly different amounts. This engine compares both sides, flags every disagreement, and — this is the important part — explains exactly why it flagged each one, with evidence.
+**In plain terms:** it's the monthly "does my bank statement match what I think I spent" exercise, done daily, for a million payments, with a statement that arrives a day late. Payments go missing, get recorded twice, or settle for slightly different amounts. The engine compares both sides, flags every disagreement and says why it flagged it. I have a commerce degree. This was always going to happen.
 
 ## Problem
 
-The switch ledger is real-time and authoritative for payment attempts. The bank settlement file arrives at T+1 and is authoritative for money actually moving. In a perfect world they'd tell the same story. In the real world: payments get dropped, posted twice, settle late, settle with fee deductions, or arrive with reference numbers that look like a cat walked over the keyboard.
+The switch ledger is real-time and authoritative for payment attempts. The bank settlement file arrives at T+1 and is authoritative for money actually moving. In between, payments get dropped, posted twice, settled late, settled minus a fee, or show up with half a reference number.
 
-The job is not to make totals look plausible — anyone can make totals look plausible. The job is to classify every single disagreement with evidence an operations team can act on. No guessing allowed.
+Getting the totals to look right is easy, and it hides things. The useful output is every individual disagreement, sorted by type, with enough evidence for an operations team to act on it.
 
 ## Architecture
 
@@ -43,19 +42,19 @@ The job is not to make totals look plausible — anyone can make totals look pla
   mainPaths={[["generator", "switch", "passes", "results"], ["generator", "bank", "passes", "results"]]}
 />
 
-A generator creates both ledgers plus a secret answer sheet (the defect manifest — every injected mistake, written down). The engine never gets to peek at that answer sheet. It runs five numbered SQL passes: clean the data, set aside duplicates, match the easy exact ones, attempt a carefully limited fuzzy rescue for the mangled ones, and classify whatever's left. Only after the engine is done do we check its work against the answer sheet.
+A generator creates both ledgers plus an answer sheet, the defect manifest, which lists every mistake it injected. The engine never reads the manifest. It runs five numbered SQL passes: clean the data, set aside duplicates, match the exact ones, try a tightly limited fuzzy match on the mangled ones, and classify whatever is left. The answer sheet only comes out at the end, to mark the work.
 
 ## Key decisions
 
-1. **[ADR-0001: deterministic multi-pass matching](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0001-deterministic-multipass-matching.md).** Rules run in order, so every result is explainable. If the fuzzy matcher finds more than one possible match, it refuses to guess and raises `AMBIGUOUS`. A matcher that guesses is a matcher that quietly hides real problems.
-2. **[ADR-0002: DuckDB SQL as the core](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0002-duckdb-sql-core.md).** The matching logic is just SQL files you can read top to bottom. No framework, no magic. The same SQL runs on my laptop, in CI, and in your browser via DuckDB-WASM. That portability is why the demo below exists.
-3. **[ADR-0003: ground-truth oracle](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0003-ground-truth-oracle.md).** The generator writes the defect manifest separately from the inputs the engine reads. Verification compares what was injected with what was found. Anything less would be grading your own exam.
+1. **[ADR-0001: deterministic multi-pass matching](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0001-deterministic-multipass-matching.md).** Rules run in order, so every result is explainable. If the fuzzy matcher finds more than one possible match, it raises `AMBIGUOUS` and leaves it to a person.
+2. **[ADR-0002: DuckDB SQL as the core](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0002-duckdb-sql-core.md).** The matching logic is a handful of SQL files you can read top to bottom. The same files run on my laptop, in CI, and in your browser through DuckDB-WASM, which is how the demo below works.
+3. **[ADR-0003: ground-truth oracle](https://github.com/GokulArumugam/payments-reconciliation/blob/main/docs/adr/0003-ground-truth-oracle.md).** The generator writes the defect manifest separately from the inputs the engine reads. Verification compares what was injected with what was found.
 
 ## Correctness contract
 
-The contract is strict and a little brutal: every injected defect must be found, and no innocent transaction may be accused. Recall of 100%, false positives of zero. Anything less and the build fails.
+Every injected defect must be found and no clean transaction may be flagged: 100% recall, zero false positives. Otherwise the build fails.
 
-Verified on a laptop: **1M pairs reconciled in 4.7s**, with **100% recall across all 35,000 injected defects** in the seven defect classes and **zero false positives**. Scaled it up too: **5M pairs in 217s on the same laptop** (memory-bound because a streaming pipeline VM was hogging the machine — rude — still 100% recall, zero false positives).
+Verified on a laptop: **1M pairs reconciled in 4.7s**, with **100% recall across all 35,000 injected defects** in the seven defect classes and **zero false positives**. I also ran **5M pairs in 217s on the same laptop**, again with 100% recall and zero false positives. That one was short on memory because my other side project was running at the time.
 
 ## Failure modes
 
@@ -67,6 +66,6 @@ Verified on a laptop: **1M pairs reconciled in 4.7s**, with **100% recall across
 
 ## Try it
 
-Play with the sliders below — inject defects into 3,000 transaction pairs and watch the engine catch them. Your browser runs the engine's actual, unmodified SQL files; nothing is faked for the demo. Go on, try to fool it. It doesn't get tired, and it doesn't guess.
+Use the sliders to break some of the 3,000 transaction pairs, then run the engine and see if it finds them all. These are the engine's own SQL files running in your browser. If you manage to sneak one past it, please open an issue.
 
 <ReconDemo />

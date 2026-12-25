@@ -1,0 +1,59 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem; align-items: center; }
+
+/* What gets searched */
+.search { display: grid; gap: 0.9rem; }
+.search p { display: flex; justify-content: space-between; margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+.search p span { font-weight: 400; color: var(--muted); }
+.search svg { display: block; width: 100%; height: auto; overflow: visible; }
+.search rect, .search path { fill: var(--heat-1); }
+.search polyline { fill: none; stroke: var(--heat-2); stroke-width: 2; stroke-linejoin: round; }
+.search .hit { opacity: 0; transition: opacity 200ms ease; }
+.search div:first-child .hit { opacity: 1; transition: fill 200ms ease; }
+.search[data-found="true"] .hit { opacity: 1; fill: var(--accent); }
+.search[data-found="true"] .hitLine { stroke: var(--accent); }
+.search[data-searching="true"] svg { animation: sweep 1.2s ease-in-out; mask-image: linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0.25) 50%, #000 60%); mask-size: 300% 100%; }
+@keyframes sweep { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+
+.passes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.passes li { padding-top: 0.5rem; border-top: 3px solid var(--line-strong); font-size: 0.8125rem; line-height: 1.4; transition: border-color 250ms ease; }
+.passes li[data-on="true"] { border-color: var(--accent); }
+.passes strong { display: block; font-weight: 600; }
+.passes span { color: var(--muted); }
+
+/* The chat */
+.window { display: flex; flex-direction: column; height: 27rem; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); overflow: hidden; }
+.channel { margin: 0; padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--line); font-size: 0.9375rem; font-weight: 620; }
+.messages { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; padding: 1rem 1.1rem; overflow: hidden; mask-image: linear-gradient(#0000, #000 2.5rem); }
+.message { flex: none; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.7rem; animation: arrive 260ms ease; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+.message strong { display: block; font-size: 0.875rem; font-weight: 620; line-height: 1.3; }
+.message p { margin: 0.15rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+.avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--heat-1); color: var(--ink); font-size: 0.875rem; font-weight: 620; }
+.bot .avatar { background: var(--accent-fill); }
+.avatar svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.message .dots { display: flex; gap: 5px; padding: 0.55rem 0; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); animation: hop 1s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 130ms; }
+.dots i:nth-child(3) { animation-delay: 260ms; }
+@keyframes hop { 30% { transform: translateY(-4px); background: var(--accent); } 60% { transform: none; } }
+.chart { display: block; width: min(100%, 15.5rem); height: auto; margin-top: 0.5rem; }
+.chart path { stroke: var(--line); }
+.chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; animation: trace 900ms ease-out; }
+.chart circle { fill: var(--accent); }
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.message .sources { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.55rem; }
+.sources span { padding: 0.15rem 0.5rem; border-radius: 5px; background: var(--tint); font-size: 0.78rem; font-weight: 500; }
+
+.composer { padding: 0 1.1rem 1.1rem; }
+.composer > p { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.65rem; margin: 0; padding: 0.4rem 0.45rem 0.4rem 0.85rem; border: 1px solid var(--line-strong); border-radius: 9px; font-size: 0.9375rem; line-height: 1.35; }
+.composer [data-empty="true"] { color: var(--muted); }
+.composer svg { flex: none; width: 1.75rem; height: 1.75rem; padding: 0.35rem; border-radius: 6px; background: var(--heat-0); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: background-color 160ms ease; }
+.composer svg[data-on="true"] { background: var(--accent-fill); stroke: #fff; }
+.composer > div { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.composer button { padding: 0.35rem 0.65rem; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--muted); font: 500 0.8125rem/1.35 var(--font-sans); cursor: pointer; }
+.composer button:hover { border-color: var(--accent); color: var(--accent); }
+.composer button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}

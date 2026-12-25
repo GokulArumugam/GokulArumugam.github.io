@@ -1,12 +1,10 @@
+import AskWarehouse from "@/components/AskWarehouse";
+import ContextGraph from "@/components/ContextGraph";
 import JobGrid from "@/components/JobGrid";
+import TriageChat from "@/components/TriageChat";
 import styles from "@/app/home.module.css";
 
 const more = [
-  {
-    title: "Ask the warehouse in English",
-    result: "60+ users, 20% fewer ad-hoc requests",
-    body: "An MCP server that turns questions into Hive queries. Per-user tokens, audit logging, and read-only, for reasons anyone who has met users will understand.",
-  },
   {
     title: "Checking that both sides agree",
     result: "4 to 5 issues caught per cycle",
@@ -16,11 +14,6 @@ const more = [
     title: "Moving cold data out of the way",
     result: "50% less hot storage",
     body: "Replicates on-prem Hive datasets to Azure Blob, handles external customer tables, and enforces six-month retention. The temp tables are finally temporary.",
-  },
-  {
-    title: "A chatbot for the on-call channel",
-    result: "30% fewer on-call queries",
-    body: "Searches live Slack threads, 500+ Confluence pages and Grafana metrics through a two-stage LLM pipeline (Ollama, GPT, Redis). The answer was usually in Slack.",
   },
 ];
 
@@ -36,6 +29,17 @@ export default function ImpactStories() {
 
       <article className={styles.panel}>
         <div className={styles.panelCopy}>
+          <h3>Ask the warehouse in English</h3>
+          <p>
+            An MCP server that lets an LLM query Hive for you. It runs as you, it can only read, and it writes everything
+            down. 60+ people use it, and ad-hoc data requests are down 20%.
+          </p>
+        </div>
+        <AskWarehouse />
+      </article>
+
+      <article className={styles.panel}>
+        <div className={styles.panelCopy}>
           <h3>Streaming jobs that restart themselves</h3>
           <p>
             StreamJobManager polls YARN, notices when a Spark Structured Streaming job has died, and starts it again. It
@@ -43,6 +47,31 @@ export default function ImpactStories() {
           </p>
         </div>
         <JobGrid />
+      </article>
+
+      <article className={styles.panel}>
+        <TriageChat>
+          <div className={styles.panelCopy}>
+            <h3>A chatbot for the on-call channel</h3>
+            <p>
+              It reads Slack threads, Confluence and Grafana so the person on call doesn&rsquo;t have to do it while
+              half asleep. It cut on-call queries by 30%. The answer was usually in Slack.
+            </p>
+          </div>
+        </TriageChat>
+      </article>
+
+      <article className={styles.panel}>
+        <ContextGraph>
+          <div className={styles.panelCopy}>
+            <h3>Telling agents what the tables mean</h3>
+            <p>
+              Give an LLM 400 table names and it will pick one, very confidently. What it&rsquo;s missing is a map: what
+              things are called, where they live, how they join. I built one for people at Bare International, a Neo4j
+              catalog with lineage across 40+ datasets. Agents need it more.
+            </p>
+          </div>
+        </ContextGraph>
       </article>
 
       <article className={styles.panel}>

@@ -29,10 +29,9 @@ npm test      # needs a build; serves out/ and drives it with Playwright
 | Social links, email, "on repeat" track | `lib/personal.ts` |
 | Tools | `components/Toolbox.tsx` (icons in `public/tools.svg`) |
 | Projects and posts | `content/`, registered in `lib/content.ts` |
-| Resume | `public/Gokul-Arumugam-Resume.pdf` (this copy leaves out the phone number) |
 | Colours and type | tokens at the top of `app/globals.css` |
 
-The pipeline animation is `components/CdcStream.tsx`, the job grid is `components/JobGrid.tsx`, and the section graph on the left is `components/DagRail.tsx`. They illustrate the work and aren't connected to anything real.
+The visuals, in page order: `CdcStream` (MariaDB to Hive, the large one), `AskWarehouse` (LLM and MCP), `JobGrid`, `TriageChat` and `ContextGraph`, all in `components/`. The scripted ones share `useScene.ts` for timing. The section graph on the left is `DagRail`. They illustrate the work and aren't connected to anything real.
 
 ## GitHub activity
 

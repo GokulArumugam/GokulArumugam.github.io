@@ -17,7 +17,6 @@ export const socials = [
 ];
 
 export const email = "gokularumugam64@gmail.com";
-export const resume = "/Gokul-Arumugam-Resume.pdf";
 
 // The "on repeat" track. Edit whenever the rotation changes.
 export const nowPlaying = {

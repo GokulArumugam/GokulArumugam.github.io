@@ -66,7 +66,7 @@ async function checkHome(width) {
   assert.equal(await page.locator("h1").count(), 1);
   assert.deepEqual(
     await page.locator("section[id]").evaluateAll((sections) => sections.map((section) => section.id)),
-    ["top", "work", "open-source", "career", "projects", "skills", "writing", "off-the-clock", "contact"],
+    ["top", "work", "open-source", "career", "skills", "projects", "writing", "off-the-clock", "contact"],
   );
   assert(!(await overflows(page)), `Home overflows at ${width}px`);
   for (const image of await page.locator("img:visible").all()) {
@@ -90,7 +90,7 @@ async function checkInteractions() {
 
   // The pipeline canvas moves, and the counter counts.
   await page.evaluate(() => scrollTo(0, 0));
-  const pixels = () => page.locator("canvas").evaluate((canvas) => canvas.toDataURL());
+  const pixels = () => page.locator("#top canvas").evaluate((canvas) => canvas.toDataURL());
   const before = await pixels();
   await page.waitForTimeout(300);
   assert.notEqual(await pixels(), before);
@@ -112,6 +112,42 @@ async function checkInteractions() {
   }
   await page.close();
   console.log("Job grid, pipeline, section graph, theme and links passed");
+}
+
+/** The scripted visuals: right outcomes, and no panel changes height while it plays. */
+async function checkVisuals(width) {
+  const page = await browser.newPage({ viewport: { width, height: 1000 } });
+  page.on("pageerror", (error) => errors.push(`visuals: ${error.message}`));
+  await page.route(liveUrl, (route) => route.abort());
+  await page.clock.install();
+  await page.goto(base);
+  await page.evaluate(() => document.fonts.ready);
+  const stories = [
+    ["Drop the tables nobody uses", "Never heard about it.", "I can’t drop anything."],
+    ["Show me customer phone numbers", "not your table", "so neither can I."],
+    ["Which tables grew the most this week?", "Reads what it needs.", "payment_events, by a distance."],
+    ["How do I backfill?", "Confluence, backfill runbook", "Clear the partition"],
+    ["Why is the number low?", "Grafana, rows loaded", "Give it an hour"],
+    ["Is the pipeline stuck?", "Grafana, consumer lag", "Not just you."],
+    ["Table names only", "Good luck.", "zero failed refunds"],
+    ["With the graph", "rfnd_log_new", "Three tables, two joins"],
+  ];
+  const panels = {};
+  for (const [name, ...outcomes] of stories) {
+    const button = page.getByRole("button", { name, exact: true });
+    const panel = page.locator("#work article").filter({ has: button });
+    await button.click();
+    await page.waitForTimeout(150); // Let the observer notice it is on screen.
+    const heights = (panels[await panel.locator("h3").textContent()] ??= new Set());
+    for (let tick = 0; tick < 95; tick++) {
+      await page.clock.runFor(100);
+      heights.add(Math.round((await panel.boundingBox()).height));
+    }
+    for (const text of outcomes) assert(await panel.getByText(text).first().isVisible(), `${name}: ${text}`);
+  }
+  for (const [title, heights] of Object.entries(panels)) assert.equal(heights.size, 1, `"${title}" changes height at ${width}px: ${[...heights]}`);
+  await page.close();
+  console.log(`Visuals at ${width}px passed`);
 }
 
 async function checkRoute(path) {
@@ -153,10 +189,10 @@ try {
     "/projects/", "/projects/note-taker/", "/projects/atlas/", "/projects/real-time-wikipedia-edits-pipeline/",
     "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/",
   ];
-  await checkInteractions();
+  // Independent checks share a batch; batches keep the browser from being overloaded.
+  await Promise.all([checkInteractions(), ...[360, 820, 1440].map(checkVisuals)]);
   await Promise.all([checkActivity(), ...[360, 390, 768, 1440].map(checkHome)]);
-  await Promise.all(routes.map(checkRoute));
-  await checkDuckDB();
+  await Promise.all([checkDuckDB(), ...routes.map(checkRoute)]);
   assert.deepEqual(errors, [], "No browser errors or failed local requests");
   console.log("All smoke checks passed");
 } finally {

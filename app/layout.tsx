@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { resume, socials } from "@/lib/personal";
+import { socials } from "@/lib/personal";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
@@ -56,7 +56,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/#open-source">Open source</Link>
               <Link href="/projects/">Projects</Link>
               <Link href="/blog/">Blog</Link>
-              <a href={resume} target="_blank" rel="noopener">Resume</a>
             </nav>
             <ThemeToggle />
           </header>

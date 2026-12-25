@@ -6,7 +6,7 @@ import OffTheClock from "@/components/OffTheClock";
 import OpenSource from "@/components/OpenSource";
 import Projects from "@/components/Projects";
 import Toolbox from "@/components/Toolbox";
-import { email, resume, socials } from "@/lib/personal";
+import { email, socials } from "@/lib/personal";
 import { mediumProfile, posts } from "@/lib/writing";
 import styles from "./home.module.css";
 
@@ -23,7 +23,6 @@ export default function HomePage() {
               &ldquo;quick question, why is this number different from yesterday?&rdquo;
             </p>
             <div className={styles.actions}>
-              <a className={styles.primary} href={resume} target="_blank" rel="noopener">Read my resume</a>
               {socials.map((social) => (
                 <a key={social.label} className={styles.social} href={social.href} target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={social.icon} /></svg>
@@ -52,12 +51,13 @@ export default function HomePage() {
         </section>
 
         <Experience />
-        <Projects />
 
         <section id="skills" className={styles.section} aria-labelledby="skills-heading">
           <h2 id="skills-heading">Tools I work with</h2>
           <Toolbox />
         </section>
+
+        <Projects />
 
         <section id="writing" className={styles.section} aria-labelledby="writing-heading">
           <h2 id="writing-heading">Writing</h2>
@@ -82,10 +82,7 @@ export default function HomePage() {
         </section>
 
         <section id="contact" className={styles.section} aria-labelledby="contact-heading">
-          <h2 id="contact-heading" className={styles.contactHeading}>Say hi</h2>
-          <p className={styles.lead}>
-            Work, a pipeline that&rsquo;s misbehaving, or who should have pitted when. Email gets to me fastest.
-          </p>
+          <h2 id="contact-heading" className={styles.contactHeading}>Wanna say hi?</h2>
           <a className={styles.email} href={`mailto:${email}`}>{email}</a>
         </section>
       </div>

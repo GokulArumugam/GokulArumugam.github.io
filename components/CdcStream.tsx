@@ -38,10 +38,10 @@ export default function CdcStream() {
     const geometry = () => {
       const narrow = width < 620;
       const shardColumns = narrow ? 6 : 10;
-      const tableColumns = narrow ? 14 : 25;
+      const tableColumns = narrow ? 14 : 20;
       const shardRows = Math.ceil(SHARDS / shardColumns);
       const tableRows = Math.ceil(TABLES / tableColumns);
-      const shardStep = Math.min(narrow ? 9 : 19, (height - 8) / shardRows);
+      const shardStep = Math.min(narrow ? 9 : 28, (height - 8) / shardRows);
       const tableStep = Math.min((width * (narrow ? 0.42 : 0.44)) / tableColumns, (height - 8) / tableRows);
       const left = width - tableColumns * tableStep;
       return {

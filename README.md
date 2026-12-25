@@ -31,7 +31,7 @@ npm test      # needs a build; serves out/ and drives it with Playwright
 | Projects and posts | `content/`, registered in `lib/content.ts` |
 | Colours and type | tokens at the top of `app/globals.css` |
 
-The visuals, in page order: `CdcStream` (MariaDB to Hive, the large one), `AskWarehouse` (LLM and MCP), `JobGrid`, `TriageChat` and `ContextGraph`, all in `components/`. The scripted ones share `useScene.ts` for timing. The section graph on the left is `DagRail`. They illustrate the work and aren't connected to anything real.
+The visuals, in page order: `CdcStream` (MariaDB to Hive), `AskWarehouse` (LLM and MCP), `JobGrid`, `TriageChat` and `ContextGraph`, all in `components/`. The scripted ones share `useScene.ts` for timing. The section graph on the left is `DagRail`. They illustrate the work and aren't connected to anything real.
 
 ## GitHub activity
 

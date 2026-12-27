@@ -18,7 +18,7 @@ export default function HomePage() {
       <div className={styles.content}>
         <section id="top" className={styles.hero} aria-labelledby="home-heading">
           <div className={styles.heroCopy}>
-            <h1 id="home-heading">I help AI agents find their way around <em>petabytes of payments data.</em></h1>
+            <h1 id="home-heading">I build the data pipelines behind <em>India&rsquo;s everyday payments.</em></h1>
             <p>
               Hi, I&rsquo;m Gokul, a data engineer at PhonePe. Currently solving context and knowledge graphs for LLM
               agents, so they can easily navigate a PB-scale data warehouse and answer natural language questions.

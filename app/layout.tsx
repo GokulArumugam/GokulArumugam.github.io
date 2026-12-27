@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "Gokul Arumugam, AI Data Engineer",
     description,
     type: "website",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Gokul Arumugam. I help AI agents find their way around petabytes of payments data." }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Gokul Arumugam, data engineer at PhonePe" }],
   },
   twitter: { card: "summary_large_image" },
 };

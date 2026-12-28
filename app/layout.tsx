@@ -23,7 +23,7 @@ const rupee = localFont({ src: "./fonts/rupee.woff2", weight: "100 900", variabl
 const description = "Data engineer at PhonePe building context and knowledge graphs, so LLM agents can navigate a PB-scale warehouse. MCP, RAG, streaming, and open source fixes in DuckDB and Debezium.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gokularumugam.github.io"),
+  metadataBase: new URL("https://gokul-arumugam.vercel.app"),
   title: { default: "Gokul Arumugam, AI Data Engineer", template: "%s | Gokul Arumugam" },
   description,
   openGraph: {

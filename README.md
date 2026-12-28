@@ -1,6 +1,6 @@
 # Gokul Arumugam, portfolio
 
-Source for [gokularumugam.github.io](https://gokularumugam.github.io/) and [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/). Next.js App Router, TypeScript, MDX and plain CSS, exported as static files. No backend.
+Source for [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/). Next.js App Router, TypeScript, MDX and plain CSS, exported as static files. No backend.
 
 ## Develop
 
@@ -55,9 +55,8 @@ GitHub Actions runs it on every push and every six hours and publishes `/data/co
 
 ## Deploying
 
-The same code lives in two repositories:
+Vercel builds `main` of `GokulArumugam/portfolio-site`. `vercel.json` has the build settings.
 
-- `GokulArumugam.github.io` deploys to GitHub Pages through `.github/workflows/pages.yml`.
-- `portfolio-site` is the repository connected to Vercel. `vercel.json` has the build settings.
+[gokularumugam.github.io](https://gokularumugam.github.io/) is a separate, earlier version of the site with its own repository, `GokulArumugam/GokulArumugam.github.io`. The two have different code on purpose, so don't push one over the other. This site still reads its GitHub activity from that one (`/data/contributions.json`), which refreshes it every six hours.
 
-Push `main` to both. Commits carry Gokul's name only, with no co-author trailers.
+Commits carry Gokul's name only, with no co-author trailers.

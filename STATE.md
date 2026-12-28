@@ -4,6 +4,7 @@ Rebuilt as a scroll story in December 2026. See README.md and docs/story.md for 
 
 ## Conventions
 
+- This is the Vercel site. gokularumugam.github.io is an older design kept on purpose; never push this code there.
 - Commits: Gokul's name only. Never add a Co-Authored-By or Claude trailer.
 - Voice: first person, plain, dry. Say the thing, then stop. No jokes that explain themselves.
 - Numbers come from the resume or from a repo's own benchmarks. Nothing invented.

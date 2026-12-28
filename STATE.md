@@ -1,9 +1,10 @@
 # Portfolio site state
 
-Rebuilt as a scroll story in December 2026. See README.md and docs/story.md for structure, content locations and deployment.
+Redesigned December 2026. See README.md for structure, content locations and deployment.
 
 ## Conventions
 
+- This is the github.io site, kept as the classic design. The modern one lives in portfolio-site (Vercel); never push that code here.
 - Commits: Gokul's name only. Never add a Co-Authored-By or Claude trailer.
 - Voice: first person, plain, dry. Say the thing, then stop. No jokes that explain themselves.
 - Numbers come from the resume or from a repo's own benchmarks. Nothing invented.

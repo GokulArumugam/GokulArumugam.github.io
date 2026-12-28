@@ -22,9 +22,9 @@ export default function ImpactStories() {
     <section id="work" className={styles.section} aria-labelledby="work-heading">
       <h2 id="work-heading">What I do at PhonePe</h2>
       <p className={styles.lead}>
-        The blue box is most of it: a config-driven CDC pipeline that takes about 3 TB of changes a day from MariaDB
-        and upserts them into Hive, including when somebody changes a schema and forgets to mention it. The rest is
-        keeping it running, making it cheaper, and lately, explaining it to agents.
+        That blue box up there is most of it: a config-driven CDC pipeline that takes about 3 TB of changes a day from
+        MariaDB and upserts them into Hive, including when somebody changes a schema and forgets to mention it. The rest
+        is keeping it running, making it cheaper, and lately, explaining it to agents.
       </p>
 
       <article id="work-mcp" className={styles.panel}>

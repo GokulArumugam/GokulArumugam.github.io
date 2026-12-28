@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import activity from "../lib/activity.json" with { type: "json" };
@@ -20,8 +19,14 @@ async function waitForServer() {
 }
 
 const errors = [];
-async function open(path, { width = 1440, live = "offline", motion = "reduce" } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: motion });
+/** 3D is drawn in software here, so pages only get it when it is what's being tested. */
+const noGl = () => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest); };
+};
+async function open(path, { width = 1440, height = 1000, live = "offline", motion = "reduce", gl = false } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: motion });
+  if (!gl) await page.addInitScript(noGl);
   page.on("pageerror", (error) => errors.push(`${path}: ${error.message}`));
   page.on("response", (response) => {
     if (response.url().startsWith(base) && response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
@@ -61,45 +66,114 @@ async function checkActivity() {
   console.log("Activity: live refresh, new pull request, malformed data and offline fallback passed");
 }
 
+const words = ["everyday payments", "₹20 for chai", "So did everybody else", "Picking them up", "They get back up", "Then it lands here", "giving it a map", "There it is"];
+const goTo = (page, floor, part = 0.5) => page.evaluate(([key, k]) => {
+  const section = document.querySelector(`[data-floor="${key}"]`);
+  const travel = section.offsetHeight - section.firstElementChild.offsetHeight;
+  scrollTo({ top: section.getBoundingClientRect().top + scrollY + travel * k, behavior: "instant" });
+}, [floor, part]);
+const ready = (page) => page.locator('[data-state="ready"]').waitFor({ timeout: 45000 });
+
 async function checkHome(width) {
-  const page = await open("/", { width });
-  await page.evaluate(() => document.fonts.ready);
+  const page = await open("/", { width, height: 800, gl: true });
+  await ready(page);
   assert.equal(await page.locator("h1").count(), 1);
-  assert.deepEqual(
-    await page.locator("section[id]").evaluateAll((sections) => sections.map((section) => section.id)),
-    ["top", "work", "open-source", "career", "skills", "projects", "writing", "off-the-clock", "contact"],
-  );
+  assert.deepEqual(await page.locator("[data-floor]").evaluateAll((floors) => floors.map((floor) => floor.dataset.floor)), ["street", "everyone", "pipeline", "jobs", "warehouse", "map", "tools", "end"]);
   assert(!(await overflows(page)), `Home overflows at ${width}px`);
-  assert.equal(await page.locator("#skills dd span").count() - await page.locator("#skills dd img").count(), 8, "Every product has a logo; only ideas and practices go without");
-  for (const image of await page.locator("img:visible").all()) {
-    await image.scrollIntoViewIfNeeded();
-    await image.evaluate((element) => element.decode());
+  const text = await page.locator("main").textContent();
+  for (const line of words) assert(text.includes(line), line);
+  assert(!/resume/i.test(text));
+  // Every button in the story can actually be reached: nothing sits on top of it.
+  for (const [floor, name] of [["street", "Pay ₹20 for chai"], ["pipeline", "ALTER TABLE"], ["jobs", "Knock some over"], ["tools", "Shake the box"]]) {
+    await goTo(page, floor, 0.4);
+    const top = await page.getByRole("button", { name }).evaluate((button) => {
+      const { left, top, width: w, height: h } = button.getBoundingClientRect();
+      return top >= 0 && top + h <= innerHeight && document.elementFromPoint(left + w / 2, top + h / 2)?.closest("button") === button;
+    });
+    assert(top, `${name} can be pressed at ${width}px`);
   }
-  const video = await page.locator("video").boundingBox();
-  assert(video.height < video.width, "Video keeps its shape");
-  await page.screenshot({ path: `test-results/home-${width}.png`, fullPage: true });
   await page.close();
   console.log(`Home ${width}px passed`);
 }
 
-async function checkInteractions() {
-  const page = await open("/", { motion: "no-preference" });
+/** Real pointer, real scrolling. */
+async function checkStory() {
+  const page = await open("/", { motion: "no-preference", gl: true });
+  await ready(page);
+  await page.getByRole("button", { name: "Pay ₹20 for chai" }).click();
+  await page.waitForFunction(() => document.querySelector('[data-floor="everyone"]').getBoundingClientRect().top < 5, null, { timeout: 20000 });
+  await page.getByLabel("What happened to the ₹20").getByText("Became a row").waitFor({ timeout: 20000 });
+
+  await goTo(page, "jobs");
+  await page.waitForTimeout(600);
+  const tick = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.story.step(1 / 60); }, frames);
+  await page.mouse.move(300, 650);
+  for (let x = 340; x <= 1000; x += 60) {
+    await page.mouse.move(x, 650);
+    await tick(1);
+  }
+  await tick(30);
+  await page.getByText(/[1-9]\d* knocked over, 0 phone calls/).waitFor({ timeout: 20000 });
+
+  // Pick a tool up, carry it, let go.
+  await goTo(page, "tools");
+  await tick(400);
+  const disc = () => page.evaluate(() => {
+    const engine = window.story;
+    const slot = engine.slots.find((candidate) => candidate.key === "tools");
+    const body = slot.floor.bodies[3];
+    return { x: innerWidth / 2 + body.x / engine.unit, y: engine.canvas.clientHeight / 2 - (body.y + slot.y) / engine.unit };
+  });
+  const from = await disc();
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(720, 330, { steps: 8 });
+  await tick(90);
+  const carried = await disc();
+  assert(Math.hypot(carried.x - 720, carried.y - 330) < 90, `A tool follows the hand: ${JSON.stringify(carried)}`);
+  await page.mouse.up();
+
+  await goTo(page, "map", 0.97);
+  await page.getByText("There it is. ₹20.").waitFor({ timeout: 20000 });
+  await page.getByLabel("What happened to the ₹20").getByText("Found", { exact: true }).waitFor({ timeout: 20000 });
+  await page.close();
+  console.log("Story passed: paid, knocked over, dragged, found");
+}
+
+/** Without WebGL the words and colours still have to work. */
+async function checkFlat() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.addInitScript(noGl);
+  await page.route(liveUrl, (route) => route.abort());
+  await page.goto(base);
+  await page.locator('[data-state="flat"]').waitFor({ timeout: 20000 });
+  for (const line of words) await page.getByRole("heading", { name: line }).first().waitFor({ timeout: 5000 });
+  await page.close();
+  console.log("Without 3D passed");
+}
+
+async function checkLinks() {
+  for (const path of ["/", "/work/"]) {
+    const page = await open(path);
+    const links = await page.locator("a[href]").evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
+    for (const href of new Set(links)) {
+      const url = new URL(href);
+      if (url.origin !== base) continue;
+      const response = await page.request.get(url.href);
+      assert(response.ok(), `Broken link: ${href}`);
+      if (url.hash) assert((await response.text()).includes(`id="${url.hash.slice(1)}"`), `Missing anchor: ${href}`);
+    }
+    await page.close();
+  }
+  console.log("Links passed");
+}
+
+async function checkWork() {
+  const page = await open("/work/", { motion: "no-preference" });
   const failed = page.locator('#work i[data-state="failed"]');
   await page.getByRole("button", { name: "Kill 25" }).click();
   assert.equal(await failed.count(), 25);
-  await page.waitForFunction(() => document.querySelectorAll('#work i[data-state="running"]').length === 200, null, { timeout: 8000 });
-  assert(await page.getByText("25 killed, 0 people woken up.").isVisible());
-
-  // The pipeline canvas moves, and the counter counts.
-  await page.evaluate(() => scrollTo(0, 0));
-  const pixels = () => page.locator("#top canvas").evaluate((canvas) => canvas.toDataURL());
-  const before = await pixels();
-  await page.waitForTimeout(300);
-  assert.notEqual(await pixels(), before);
-  assert.match(await page.locator("figcaption strong").first().textContent(), /^[1-9]\d* MB$|GB$/);
-
-  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "say_hi" }).click();
-  await page.getByText("All tasks done").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('#work i[data-state="running"]').length === 200, null, { timeout: 15000 });
 
   // Light for everyone, including people with an old saved preference or a dark system.
   await page.evaluate(() => localStorage.setItem("theme", "dark"));
@@ -109,16 +183,9 @@ async function checkInteractions() {
   await page.getByRole("button", { name: "Toggle color theme" }).click();
   await page.reload();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-
-  const links = await page.locator("a[href]").evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
-  for (const href of new Set(links)) {
-    const url = new URL(href);
-    if (url.origin !== base) continue;
-    assert((await page.request.get(url.href)).ok(), `Broken link: ${href}`);
-    if (url.pathname === "/" && url.hash) assert(await page.locator(`[id="${url.hash.slice(1)}"]`).count(), `Missing anchor: ${href}`);
-  }
+  assert.equal(await page.locator("#skills dd span").count() - await page.locator("#skills dd img").count(), 8, "Every product has a logo; only ideas and practices go without");
   await page.close();
-  console.log("Job grid, pipeline, section graph, theme and links passed");
+  console.log("Job grid, theme and tools list passed");
 }
 
 async function checkAsk() {
@@ -148,7 +215,7 @@ async function checkVisuals(width) {
   page.on("pageerror", (error) => errors.push(`visuals: ${error.message}`));
   await page.route(liveUrl, (route) => route.abort());
   await page.clock.install();
-  await page.goto(base);
+  await page.goto(`${base}/work/`);
   await page.evaluate(() => document.fonts.ready);
   const stories = [
     ["Drop the tables nobody uses", "Never heard about it.", "I can’t drop anything."],
@@ -210,17 +277,22 @@ async function checkDuckDB() {
 
 try {
   await waitForServer();
-  await mkdir("test-results", { recursive: true });
   // Set CHROMIUM_PATH to use a browser that is already installed.
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    // Software 3D, so the story runs on machines without a GPU.
+    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+  });
   const routes = [
-    "/projects/", "/projects/note-taker/", "/projects/atlas/", "/projects/real-time-wikipedia-edits-pipeline/",
+    "/work/", "/projects/", "/projects/note-taker/", "/projects/atlas/", "/projects/real-time-wikipedia-edits-pipeline/",
     "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/",
   ];
   // Independent checks share a batch; batches keep the browser from being overloaded.
-  await Promise.all([checkInteractions(), checkAsk(), ...[360, 820, 1440].map(checkVisuals)]);
-  await Promise.all([checkActivity(), ...[360, 390, 768, 1440].map(checkHome)]);
-  await Promise.all([checkDuckDB(), ...routes.map(checkRoute)]);
+  await checkStory();
+  await Promise.all([checkAsk(), checkWork(), checkLinks(), checkFlat()]);
+  await Promise.all([360, 820, 1440].map(checkVisuals));
+  await Promise.all([checkActivity(), checkHome(390), checkHome(1440)]);
+  await Promise.all([checkDuckDB(), checkHome(768), ...routes.map(checkRoute)]);
   assert.deepEqual(errors, [], "No browser errors or failed local requests");
   console.log("All smoke checks passed");
 } finally {

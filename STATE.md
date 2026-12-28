@@ -1,6 +1,6 @@
 # Portfolio site state
 
-Redesigned December 2026. See README.md for structure, content locations and deployment.
+Rebuilt as a scroll story in December 2026. See README.md and docs/story.md for structure, content locations and deployment.
 
 ## Conventions
 

@@ -6,7 +6,7 @@ import { email, socials } from "@/lib/personal";
 
 export const dynamic = "force-static";
 
-const site = "https://gokularumugam.github.io";
+const site = "https://gokul-arumugam.vercel.app";
 
 /** The site as plain text for language models. See llmstxt.org. */
 export function GET() {

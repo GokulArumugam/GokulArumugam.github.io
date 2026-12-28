@@ -1,10 +1,10 @@
 # Portfolio site state
 
-Redesigned December 2026. See README.md for structure, content locations and deployment.
+Rebuilt as a scroll story in December 2026. See README.md and docs/story.md for structure, content locations and deployment.
 
 ## Conventions
 
-- This is the github.io site, kept as the classic design. The modern one lives in portfolio-site (Vercel); never push that code here.
+- `main` is the modern design on Vercel. `classic` is the older one on github.io, kept on purpose. Never merge one into the other.
 - Commits: Gokul's name only. Never add a Co-Authored-By or Claude trailer.
 - Voice: first person, plain, dry. Say the thing, then stop. No jokes that explain themselves.
 - Numbers come from the resume or from a repo's own benchmarks. Nothing invented.

@@ -42,8 +42,8 @@ GitHub Actions runs it on every push and every six hours and publishes `/data/co
 
 ## Deploying
 
-GitHub Actions deploys `main` to GitHub Pages through `.github/workflows/pages.yml`.
+This is the `classic` branch: the design shown on gokularumugam.github.io. The workflow on `main` (`.github/workflows/pages.yml`) checks out this branch and publishes it, every six hours and whenever `main` changes. After pushing here, run that workflow by hand from the Actions tab.
 
-[gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/) is a newer, separate design in `GokulArumugam/portfolio-site`. The two have different code on purpose, so don't push one over the other. That site reads `/data/contributions.json` from this one, so keep this one deploying.
+`main` holds the modern design, which Vercel publishes to [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/). Don't merge one into the other. That site reads `/data/contributions.json` from this one, so keep this one deploying.
 
 Commits carry Gokul's name only, with no co-author trailers.

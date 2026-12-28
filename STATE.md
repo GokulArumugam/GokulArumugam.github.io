@@ -4,7 +4,7 @@ Redesigned December 2026. See README.md for structure, content locations and dep
 
 ## Conventions
 
-- This is the github.io site, kept as the classic design. The modern one lives in portfolio-site (Vercel); never push that code here.
+- This branch, `classic`, is the github.io site. `main` is the modern design on Vercel. Never merge one into the other.
 - Commits: Gokul's name only. Never add a Co-Authored-By or Claude trailer.
 - Voice: first person, plain, dry. Say the thing, then stop. No jokes that explain themselves.
 - Numbers come from the resume or from a repo's own benchmarks. Nothing invented.

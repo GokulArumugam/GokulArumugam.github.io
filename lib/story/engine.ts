@@ -354,6 +354,8 @@ export class Engine {
       this.quality *= 0.8;
       this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * this.quality);
       this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
+      // Resizing wipes the canvas, and an empty one would flash.
+      this.render();
     } else if (average > 0.034 && this.sun.shadow.mapSize.x > 1024) {
       this.sun.shadow.mapSize.set(1024, 1024);
       this.sun.shadow.map?.dispose();

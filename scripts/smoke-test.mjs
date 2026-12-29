@@ -166,6 +166,21 @@ async function checkStory() {
   await page.getByText("₹140. Seven chais.").waitFor({ timeout: 10000 });
   const gap = await page.evaluate(() => window.lost.robot.group.position.y - window.lost.nodes[3].y.value);
   assert(gap > 0.3 && gap < 1.2, `The robot stands on the right box: ${gap}`);
+  // Lowering quality on a slow machine must not leave an empty frame behind.
+  const blank = await page.evaluate(() => {
+    const engine = window.lost;
+    engine.quality = 1;
+    engine.slow = 9;
+    engine.count = 44;
+    engine.last = performance.now() - 30;
+    engine.tick(performance.now());
+    const copy = document.createElement("canvas");
+    copy.width = copy.height = 8;
+    const context = copy.getContext("2d");
+    context.drawImage(engine.canvas, 0, 0, 8, 8);
+    return { quality: engine.quality, seen: Math.max(...context.getImageData(0, 0, 8, 8).data.filter((_, i) => i % 4 < 3)) };
+  });
+  assert(blank.quality < 1 && blank.seen > 60, `No empty frame: ${JSON.stringify(blank)}`);
   await page.close();
   console.log("Story passed: sideways, torch, stacks, dominoes, cord, answer");
 }

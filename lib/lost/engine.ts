@@ -945,7 +945,7 @@ export class Lost {
       }
       if (this.still) { node.x.set(tx); node.y.set(ty); node.z.set(tz); }
       else { node.x.to(tx, dt); node.y.to(ty, dt); node.z.to(tz, dt); }
-      node.group.visible = node.y.value > ground - 1.4;
+      node.group.visible = node.y.value > ground - 1.4 && (i < 4 || p < 0.955);
       node.group.position.set(node.x.value, node.y.value, node.z.value);
       node.group.rotation.set(0, clamp(node.x.velocity * 0.03, -0.4, 0.4), clamp(-node.x.velocity * 0.025, -0.3, 0.3));
     });
@@ -1081,6 +1081,8 @@ export class Lost {
     this.quality *= 0.8;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * this.quality);
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
+    // Resizing wipes the canvas, and an empty one would flash.
+    this.render();
   };
 
   render() {

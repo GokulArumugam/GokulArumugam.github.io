@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "Gokul Arumugam, AI Data Engineer",
     description,
     type: "website",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "A small robot with a torch in a dark warehouse. Gokul Arumugam, AI data engineer." }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "A small robot standing on a database table, with Kafka, Spark, Airflow, Debezium, MariaDB and Hive logos around it. Gokul Arumugam, AI data engineer." }],
   },
   twitter: { card: "summary_large_image" },
 };

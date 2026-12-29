@@ -3,9 +3,10 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import activity from "../lib/activity.json" with { type: "json" };
 
-const base = "http://127.0.0.1:4174";
+const port = process.env.PORT ?? "4174";
+const base = `http://127.0.0.1:${port}`;
 const liveUrl = "https://gokularumugam.github.io/data/contributions.json";
-const server = spawn(process.execPath, ["node_modules/serve/build/main.js", "out", "-l", "tcp://127.0.0.1:4174", "--no-clipboard"], { stdio: "ignore" });
+const server = spawn(process.execPath, ["node_modules/serve/build/main.js", "out", "-l", `tcp://127.0.0.1:${port}`, "--no-clipboard"], { stdio: "ignore" });
 let browser;
 
 async function waitForServer() {
@@ -66,14 +67,14 @@ async function checkActivity() {
   console.log("Activity: live refresh, new pull request, malformed data and offline fallback passed");
 }
 
-const words = ["everyday payments", "one question", "never stops filling up", "Everything has a label", "They get back up", "turning the lights on", "follows the tape", "Seven chais"];
+const words = ["everyday payments", "buys a chai", "gives it a number", "heavy lifting", "Red squares happen", "AI agent walks in", "giving it a map", "follows the keys", "Seven chais"];
 const goTo = (page, at) => page.evaluate((to) => {
   const section = document.querySelector(`[data-set="${typeof to === "number" ? "story" : to}"]`);
   const travel = section.offsetHeight - section.firstElementChild.offsetHeight;
   scrollTo({ top: section.getBoundingClientRect().top + scrollY + (typeof to === "number" ? travel * to : 0), behavior: "instant" });
 }, at);
 const ready = (page) => page.locator('[data-state="ready"]').waitFor({ timeout: 45000 });
-const tick = (page, frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.lost.step(1 / 60); }, frames);
+const tick = (page, frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.game.step(1 / 60); }, frames);
 
 async function checkHome(width) {
   const page = await open("/", { width, height: 800, gl: true });
@@ -83,13 +84,13 @@ async function checkHome(width) {
   const text = await page.locator("main").textContent();
   for (const line of words) assert(text.includes(line), line);
   assert(!/resume/i.test(text));
-  for (const [at, name] of [[0, "Send the agent in"], [0.47, "Let it guess"], [0.64, "Push the first one"], [0.8, "Pull the cord"], ["tools", "Shake the shelf"]]) {
+  for (const [at, name] of [[0, "Start the robot"], [0.1, "Change a row"], [0.24, "Send one more"], [0.38, "Add a column"], [0.52, "Break something"], [0.65, "Let it guess"], ["tools", "Shake the box"]]) {
     await goTo(page, at);
-    await page.waitForTimeout(700);
-    const top = await page.getByRole("button", { name }).evaluate((button) => {
+    const button = await page.getByRole("button", { name, includeHidden: true }).elementHandle();
+    const top = await page.waitForFunction((button) => {
       const { left, top, width: w, height: h } = button.getBoundingClientRect();
-      return top >= 0 && left >= 0 && top + h <= innerHeight && document.elementFromPoint(left + w / 2, top + h / 2)?.closest("button") === button;
-    });
+      return getComputedStyle(button).visibility === "visible" && top >= 0 && left >= 0 && top + h <= innerHeight && document.elementFromPoint(left + w / 2, top + h / 2)?.closest("button") === button;
+    }, button, { timeout: 8000 }).catch(() => null);
     assert(top, `${name} can be pressed at ${width}px`);
   }
   await page.close();
@@ -100,12 +101,13 @@ async function checkHome(width) {
 async function checkStory() {
   const page = await open("/", { motion: "no-preference", gl: true });
   await ready(page);
-  const where = () => page.evaluate(() => ({ x: window.lost.cam.x, robot: window.lost.robot.group.position.x, y: window.lost.cam.y }));
+  const where = () => page.evaluate(() => ({ x: window.game.cam.x, y: window.game.cam.y, robot: window.game.robot.group.position.x }));
   const start = await where();
-  await page.getByRole("button", { name: "Send the agent in" }).click();
-  await page.waitForFunction((x) => window.lost.cam.x > x + 12, start.x, { timeout: 25000 });
+  await page.getByRole("button", { name: "Start the robot" }).click();
+  await page.waitForFunction((x) => window.game.cam.x > x + 12, start.x, { timeout: 25000 });
   const next = await where();
   assert(next.robot > start.robot + 8, "The robot travels to the right");
+  assert.equal(next.y, start.y, "and only to the right");
 
   // Sideways wheel and arrow keys drive it too.
   const before = await page.evaluate(() => scrollY);
@@ -116,59 +118,87 @@ async function checkStory() {
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction((y) => scrollY > y + 300, wheeled, { timeout: 10000 });
 
-  // The torch follows the hand.
-  await goTo(page, 0.13);
+  // Wherever it holds still, the robot is standing on something and inside the picture.
+  for (const at of [0, 0.09, 0.2, 0.34, 0.47, 0.63, 0.8, 1]) {
+    await goTo(page, at);
+    await tick(page, 90);
+    const { x, y } = await page.evaluate(() => {
+      const { cam, robot, W } = window.game;
+      return { x: (robot.group.position.x - cam.x) / (W * cam.zoom), y: robot.group.position.y / (11 * cam.zoom) };
+    });
+    assert(Math.abs(x) < 0.5 && Math.abs(y) < 0.45, `The robot is in view at ${at}: ${x.toFixed(2)}, ${y.toFixed(2)}`);
+  }
+
+  // Where a point of a level is on the screen.
+  const spot = (n, point) => page.evaluate(([n, x, y]) => {
+    const { stages, camera } = window.game;
+    const at = camera.position.clone().set(x, y, 0.2);
+    const { position, scale } = stages[n].level.group;
+    at.set(position.x + x * scale.x, position.y + y * scale.y, 0.2).project(camera);
+    return [((at.x + 1) / 2) * innerWidth, ((1 - at.y) / 2) * innerHeight];
+  }, [n, ...point]);
+  const level = (n, read) => page.evaluate(`(${read})(window.game.stages[${n}].level)`);
+
+  await goTo(page, 0.1);
+  await tick(page, 200);
+  const rows = await level(1, "(l) => l.n");
+  await page.getByRole("button", { name: "Change a row" }).click();
+  await page.waitForFunction((n) => window.game.stages[1].level.n > n, rows, { timeout: 10000 });
+
+  await goTo(page, 0.24);
+  await tick(page, 20);
+  await page.getByRole("button", { name: "Send one more" }).click();
+  assert(await level(2, "(l) => l.falling.t < 1"), "Kafka gets a new event");
+
+  await goTo(page, 0.4);
+  await tick(page, 150);
+  assert(await level(3, "(l) => l.slide.value < 0.1"), "The table has grown a column");
+  await page.getByRole("button", { name: "Add a column" }).click();
+  await tick(page, 90);
+  assert(await level(3, "(l) => l.slide.value > 0.9"), "and can lose it again");
+
+  // Break one square by hand and watch it get retried.
+  await goTo(page, 0.52);
+  await tick(page, 150);
+  const square = await spot(4, await level(4, "(l) => [l.x0 + 0.72 * 2, l.y0 - 0.72]"));
+  await page.mouse.click(...square);
+  assert.equal(await level(4, "(l) => l.state[2 * 5 + 1]"), "bad", "A pressed square fails");
+  await page.getByText("1 broken, 0 phone calls.").waitFor({ timeout: 5000 });
+  await tick(page, 200);
+  assert.equal(await level(4, "(l) => l.state[2 * 5 + 1]"), "ok", "and recovers by itself");
+
+  // In the dark the torch follows the hand.
+  await goTo(page, 0.65);
   await tick(page, 60);
   await page.mouse.move(1300, 200);
   await tick(page, 60);
-  const high = await page.evaluate(() => window.lost.torch.target.position.y);
+  const high = await page.evaluate(() => window.game.torch.target.position.y);
   await page.mouse.move(1300, 850);
   await tick(page, 60);
-  assert(high > (await page.evaluate(() => window.lost.torch.target.position.y)) + 3, "The torch follows the pointer");
+  assert(high > (await page.evaluate(() => window.game.torch.target.position.y)) + 3, "The torch follows the pointer");
 
-  // Knock a stack over.
-  await goTo(page, 0.47);
-  await tick(page, 80);
-  const tilt = () => page.evaluate(() => window.lost.back.bodies.filter((body) => body.kind === "dynamic" && Math.abs(body.a) > 0.3 && Math.abs(body.x - window.lost.cam.x) < 9).length);
-  const tidy = await tilt();
-  for (let i = 0; i < 4; i++) {
-    await page.mouse.move(880, 480);
-    await tick(page, 2);
-    for (let x = 920; x <= 1400; x += 60) { await page.mouse.move(x, 480); await tick(page, 1); }
-  }
-  await tick(page, 60);
-  assert((await tilt()) > tidy, "Stacks can be knocked over");
-
-  await goTo(page, 0.64);
-  await tick(page, 200);
-  await page.getByText(/[1-9]\d* fallen, 0 phone calls/).waitFor({ timeout: 10000 });
-  await tick(page, 420);
-
-  // Pull the cord by hand, before the page would do it.
-  await goTo(page, 0.765);
-  await tick(page, 130);
-  const lit = page.locator('[data-lit="true"]');
-  assert.equal(await lit.count(), 0, "Dark until somebody pulls the cord");
-  const cord = await page.evaluate(() => {
-    const engine = window.lost;
-    const { x, y } = engine.handle.position;
-    return { x: innerWidth / 2 + (x - engine.cam.x) / engine.unit / engine.cam.zoom, y: innerHeight / 2 - (y - engine.cam.y) / engine.unit / engine.cam.zoom };
-  });
-  await page.mouse.move(cord.x, cord.y);
-  await page.mouse.down();
-  await page.mouse.move(cord.x, cord.y + 130, { steps: 6 });
-  await tick(page, 6);
-  await lit.waitFor({ timeout: 10000 });
-  await page.mouse.up();
-
+  // Pull a table: it comes along, its key stays attached, and it goes back.
   await goTo(page, 1);
+  await tick(page, 240);
+  const table = "(l) => { const { x, y } = l.shelves.mrch_mstr.table.group.position; return [x, y]; }";
+  const home = await level(6, table);
+  const [x, y] = await spot(6, home);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y - 60, { steps: 5 });
+  await tick(page, 90);
+  const pulled = await level(6, table);
+  assert(pulled[0] < home[0] - 1 && pulled[1] > home[1] + 0.4, `A table can be pulled: ${home} to ${pulled}`);
+  assert(await level(6, "(l) => Math.abs(l.joins[1].pipe.joints[3].position.x - l.edge('mrch_mstr', 0, false).x) < 0.2"), "and its key stays attached");
+  await page.mouse.up();
   await tick(page, 200);
+  const back = await level(6, table);
+  assert(Math.hypot(back[0] - home[0], back[1] - home[1]) < 0.3, "and goes back");
+  assert.equal(await level(6, "(l) => l.glasses.filter(({ group }) => group.visible).length"), 7, "Seven chais");
   await page.getByText("₹140. Seven chais.").waitFor({ timeout: 10000 });
-  const gap = await page.evaluate(() => window.lost.robot.group.position.y - window.lost.nodes[3].y.value);
-  assert(gap > 0.3 && gap < 1.2, `The robot stands on the right box: ${gap}`);
   // Lowering quality on a slow machine must not leave an empty frame behind.
   const blank = await page.evaluate(() => {
-    const engine = window.lost;
+    const engine = window.game;
     engine.quality = 1;
     engine.slow = 9;
     engine.count = 44;
@@ -182,7 +212,7 @@ async function checkStory() {
   });
   assert(blank.quality < 1 && blank.seen > 60, `No empty frame: ${JSON.stringify(blank)}`);
   await page.close();
-  console.log("Story passed: sideways, torch, stacks, dominoes, cord, answer");
+  console.log("Story passed: sideways, every level, torch, tables, answer");
 }
 
 /** A finger can swipe either way. */
@@ -356,12 +386,15 @@ try {
     "/projects/payments-reconciliation-engine/", "/blog/", "/blog/building-wiki-stream-pipeline/", "/blog/duckdb-spark-polars-benchmark/",
   ];
   // Independent checks share a batch; batches keep the browser from being overloaded.
-  await checkStory();
-  await checkSwipe();
-  await Promise.all([checkAsk(), checkWork(), checkLinks(), checkFlat()]);
-  await Promise.all([360, 820, 1440].map(checkVisuals));
-  await Promise.all([checkActivity(), checkHome(390), checkHome(1440)]);
-  await Promise.all([checkDuckDB(), checkHome(768), ...routes.map(checkRoute)]);
+  const parts = {
+    story: [() => [checkStory()], () => [checkSwipe()]],
+    pages: [() => [checkAsk(), checkWork(), checkLinks(), checkFlat()], () => [checkDuckDB(), ...routes.map(checkRoute)]],
+    visuals: [() => [360, 820, 1440].map(checkVisuals)],
+    home: [() => [checkActivity(), checkHome(390)], () => [checkHome(768), checkHome(1440)]],
+  };
+  // Everything, or only the parts named on the command line.
+  const chosen = process.argv.slice(2);
+  for (const part of chosen.length ? chosen : Object.keys(parts)) for (const batch of parts[part]) await Promise.all(batch());
   assert.deepEqual(errors, [], "No browser errors or failed local requests");
   console.log("All smoke checks passed");
 } finally {

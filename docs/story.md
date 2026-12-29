@@ -1,34 +1,35 @@
 # The home page, as a story
 
-A small robot with a torch, looking for one number in a very large warehouse.
+A platform game about a small robot looking for one number in a data stack.
 
 ## Spine
 
 - **Love:** asking a plain question and getting an answer.
-- **Villain:** 400 tables, one of them called `refunds_old_bkp`.
-- **Turn:** the agent didn't need to be cleverer. Somebody needed to turn the lights on.
-- **New life:** it follows the tape and comes back with ₹140, seven chais.
+- **Villain:** a warehouse where `payments_final` and `tmp_final_v2` both exist.
+- **Turn:** the agent didn't need to be cleverer. It needed a map.
+- **New life:** it follows the keys and comes back with ₹140, seven chais.
 - **One action:** say hi.
 - **The living thing:** the robot. Willing, confident, usually wrong, eventually right.
 
-## The route
+## The levels
 
-Everything goes left to right. Scrolling down, swiping sideways and the arrow keys all move it.
+Everything goes left to right. Scrolling down, swiping sideways and the arrow keys all move it. The ₹20 chai bought in level one is the chai counted at the end.
 
-| Stop | What is seen | What the reader can do |
+| Level | What it is made of | What the reader can do |
 | --- | --- | --- |
-| Start | the robot in the dark | point its torch |
-| The job | the question | |
-| Deliveries | a belt out of the ceiling that never stops | |
-| Labels | four versions of every box | let it guess, knock the stacks over |
-| Jobs | dominoes that stand back up | push the first one |
-| The map | lights on, boxes up, tape between them | pull the cord, drag the boxes |
-| Found it | the right box, with a chai in it | |
+| Start | one row in `agents`, and the tools to come | |
+| MariaDB | a live table; Debezium reads each change and writes the event | change a row |
+| Kafka | partitions as moving platforms, offsets on every tile | send one more |
+| Spark | tasks as pistons, and a Hive table that grows a column | add a column |
+| Airflow | the grid view; run times are the steps, a failed run is a red one | break a square |
+| No map | tables whose names mean nothing, by torchlight | point the torch, let it guess |
+| Warehouse | seven tables joined on their real keys | pull a table; the joins follow |
 
 ## Direction
 
-- Cardboard, packing tape and shipping labels. The knowledge graph is made of tape.
-- Night blue until the lights come on, then pale and clear. That change is the point of the page, so nothing else competes with it.
-- Archivo at its narrowest and heaviest, like stencils on a crate. DM Mono only for table names.
+- The real thing, not a metaphor for it: tables look like tables, Airflow looks like its grid view, logos are the actual logos cut out in 3D.
+- No perspective, one flat colour per level. A new colour means a new level.
+- Red is for keys, the newest offset and failures, plus the buttons. Nothing else is red except the tables' own headers.
+- Archivo at its narrowest and heaviest for words. DM Mono for anything that would be monospaced at work.
 - Bare wall behind words. They are painted there and slide past with it.
-- Things have weight. They arrive, go slightly too far once, and settle.
+- Things have weight. Platforms dip when the robot lands, go slightly too far once, and settle.

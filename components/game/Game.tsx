@@ -1,52 +1,54 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Lost as Warehouse } from "@/lib/lost/engine";
+import type { Game as Engine } from "@/lib/game/engine";
+import { pointIn, strip } from "@/lib/game/timeline";
 import { logos } from "@/lib/tools";
-import styles from "./Lost.module.css";
+import styles from "./Game.module.css";
 
-const aisles = ["Start", "The job", "Deliveries", "Labels", "Jobs", "The map", "Found it"];
-const spots = [0, 0.122, 0.278, 0.44, 0.632, 0.82, 1];
+/** Logos that get cut out in 3D, so the engine needs the drawing and not a picture of it. */
+const solid = { mariadb: "mariadb", debezium: "debezium", kafka: "kafka", spark: "spark", airflow: "airflow", hive: "hive-mark" };
 
-/** The canvas, the aisle map along the bottom, and the wiring between buttons and the robot. */
-export default function Lost({ children }: { children: React.ReactNode }) {
+/** The canvas, the level strip along the bottom, and the wiring between buttons and the game. */
+export default function Game({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<Warehouse | null>(null);
+  const engine = useRef<Engine | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "flat">("loading");
   const [place, setPlace] = useState(0);
-  const [lit, setLit] = useState(false);
+  const [tone, setTone] = useState<"milk" | "ink">("milk");
 
   useEffect(() => {
     let gone = false;
     const holder = root.current!;
-    const fallen = holder.querySelector<HTMLElement>("[data-fallen]");
+    const broken = holder.querySelector<HTMLElement>("[data-broken]");
     (async () => {
       try {
         const css = getComputedStyle(document.documentElement);
-        const [{ Lost: Engine }, images] = await Promise.all([
-          import("@/lib/lost/engine"),
+        const [{ Game: Engine }, images, svgs] = await Promise.all([
+          import("@/lib/game/engine"),
           Promise.all(logos.map(async ({ name, file }) => {
             const image = new Image();
             image.src = `/logos/${file}`;
             await image.decode().catch(() => {});
             return { name, image };
           })),
+          Promise.all(Object.entries(solid).map(async ([name, file]) => [name, await (await fetch(`/logos/${file}.svg`)).text()])).then(Object.fromEntries),
           document.fonts.ready,
           // Canvas text needs its fonts up front. Rejects where a local fallback is missing, which is fine.
           document.fonts.load(`800 40px ${css.getPropertyValue("--font-sans")}`, "₹140 chai").catch(() => []),
-          document.fonts.load(`500 40px ${css.getPropertyValue("--font-mono")}`, "tmp_final_v2").catch(() => []),
+          document.fonts.load(`500 40px ${css.getPropertyValue("--font-mono")}`, "₹20 tmp_final_v2").catch(() => []),
         ]);
         if (gone || !canvas.current) return;
-        engine.current = new Engine(canvas.current, holder, images, {
+        engine.current = new Engine(canvas.current, holder, images, svgs, {
           place: setPlace,
-          lit: setLit,
-          fallen: (total) => { if (fallen) fallen.textContent = `${total} fallen, 0 phone calls.`; },
+          tone: setTone,
+          broken: (total) => { if (broken) broken.textContent = `${total} broken, 0 phone calls.`; },
         });
-        Object.assign(window, { lost: engine.current });
+        Object.assign(window, { game: engine.current });
         setState("ready");
       } catch (error) {
-        console.warn("Story runs without 3D:", error);
+        console.warn("The story runs without 3D:", error);
         if (!gone) setState("flat");
       }
     })();
@@ -68,18 +70,19 @@ export default function Lost({ children }: { children: React.ReactNode }) {
     const name = (event.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
     if (!name) return;
     engine.current?.act(name);
-    if (name === "send") travel(spots[1]);
+    if (name === "start") travel(strip[1].at);
+    if (name === "guess") travel(pointIn("nomap", 0.95));
   }, [travel]);
 
   return (
-    <div ref={root} className={styles.lost} data-state={state} data-lit={lit} onClick={press}>
+    <div ref={root} className={styles.game} data-state={state} data-tone={tone} onClick={press}>
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
       {children}
-      <nav className={styles.track} aria-label="Places in the warehouse" data-solid="">
+      <nav className={styles.track} aria-label="Levels" data-solid="">
         <ol>
-          {aisles.map((name, i) => (
-            <li key={name} data-seen={i <= place}>
-              <button type="button" aria-current={i === place ? "step" : undefined} onClick={() => travel(spots[i])}>{name}</button>
+          {strip.map(({ label, at }, i) => (
+            <li key={label} data-seen={i <= place}>
+              <button type="button" aria-current={i === place ? "step" : undefined} onClick={() => travel(at)}>{label}</button>
             </li>
           ))}
         </ol>

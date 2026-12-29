@@ -17,20 +17,25 @@ Before pushing:
 npm run lint
 npm run build
 npm test      # needs a build; serves out/ and drives it with Playwright
+node scripts/smoke-test.mjs story   # one part only: story, pages, visuals or home
 ```
 
 ## The home page
 
-A small robot goes through a warehouse of badly labelled tables, sideways, until somebody turns the lights on. The story and the art direction are in `docs/story.md`; read that before changing the words or the look.
+A small robot plays its way through a data stack, sideways: MariaDB, Debezium, Kafka, Spark, Airflow, a level with no map, and a data warehouse where the tables are joined up. The story and the art direction are in `docs/story.md`; read that before changing the words or the look.
 
 | File | What it does |
 | --- | --- |
-| `app/page.tsx` | The words. `data-beat="from,to"` is when they show, `data-stop` is where they are painted on the wall |
-| `lib/lost/engine.ts` | The warehouse, the route, the lights and the pointer. `stops` and `route` at the top set the journey |
-| `lib/lost/robot.ts` | The robot: wheel, neck, torch and moods |
-| `lib/lost/boxes.ts` | Cardboard, labels and tape |
-| `lib/lost/physics.ts` | Rigid bodies, belts, dragging and springs. No dependencies, tested in `scripts/physics-test.mjs` |
-| `components/lost/` | The canvas, the aisle map along the bottom, and the styles |
+| `app/page.tsx` | The words. `data-level` is the level they belong to, `data-part="from,to"` which part of it |
+| `lib/game/timeline.ts` | The order of the levels and how long each one holds |
+| `lib/game/levels.ts` | The levels. `feet` in each one is where the robot stands and when |
+| `lib/game/parts.ts` | Tables, solid logos, pipes and change events |
+| `lib/game/engine.ts` | Camera, jumps, light, pointer, and the box of tools |
+| `lib/game/robot.ts` | The robot: wheel, neck, torch and moods |
+| `lib/game/physics.ts` | Rigid bodies, dragging and springs. No dependencies, tested in `scripts/physics-test.mjs` |
+| `components/game/` | The canvas, the level strip along the bottom, and the styles |
+
+The robot's place depends only on the scroll, so going back works. Every row, name and amount in the tables is made up.
 
 It is drawn with three.js, loaded after the words. Without WebGL the page is just the words; with reduced motion the scenes hold still.
 
@@ -59,10 +64,10 @@ Two designs live in `GokulArumugam/GokulArumugam.github.io`, on two branches:
 
 | Branch | Design | Where | Published by |
 | --- | --- | --- | --- |
-| `main` | modern, the lost agent | [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/) | Vercel, on every push |
+| `main` | modern, the platform game | [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/) | Vercel, on every push |
 | `classic` | the earlier one | [gokularumugam.github.io](https://gokularumugam.github.io/) | `.github/workflows/pages.yml` on `main`, which checks out `classic` |
 
-An earlier modern design, one ₹20 chai falling through a toy building, is kept on `chai-story`. Nothing publishes it.
+Two earlier modern designs are kept: one ₹20 chai falling through a toy building, on `chai-story`, and the robot in a dark warehouse of cardboard boxes on `lost-agent`. Nothing publishes them.
 
 Don't merge one into the other. The modern site reads its GitHub activity from the classic one (`/data/contributions.json`), which is refreshed every six hours.
 

@@ -1,6 +1,6 @@
 // The toy physics, without a browser: things stand, settle, stay in the box and can be dragged.
 import assert from "node:assert/strict";
-import { Spring, World } from "../lib/lost/physics.ts";
+import { Spring, World } from "../lib/game/physics.ts";
 
 const run = (world, seconds) => { for (let i = 0; i < seconds * 60; i++) world.step(1 / 60); };
 const floor = () => {

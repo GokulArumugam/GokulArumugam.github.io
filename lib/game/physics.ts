@@ -21,8 +21,6 @@ export class Body {
   ii = 0;
   friction = 0.45;
   bounce = 0.12;
-  /** Surface speed along the body's own x, for conveyor belts. */
-  belt = 0;
   asleep = false;
   still = 0;
   enabled = true;
@@ -439,10 +437,6 @@ function solve(contact: Contact) {
     apply(contact, p, nx * (p.pn - before), ny * (p.pn - before));
     vx = b.vx - b.w * (p.y - b.y) - a.vx + a.w * (p.y - a.y);
     vy = b.vy + b.w * (p.x - b.x) - a.vy - a.w * (p.x - a.x);
-    if (a.belt || b.belt) {
-      vx += b.belt * Math.cos(b.a) - a.belt * Math.cos(a.a);
-      vy += b.belt * Math.sin(b.a) - a.belt * Math.sin(a.a);
-    }
     const old = p.pt;
     const limit = friction * p.pn;
     p.pt = Math.max(-limit, Math.min(limit, old - p.mt * (-vx * ny + vy * nx)));

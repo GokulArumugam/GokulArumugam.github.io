@@ -1,9 +1,9 @@
-/* One canvas for the whole warehouse. Three sections are windows onto it; everything else covers it up. */
-.lost { --ink: #14172b; --milk: #fff8ea; position: relative; overflow-x: clip; color: var(--milk); background: #0b1029; }
-.lost main { padding: 0; }
+/* One canvas for the whole game. Three sections are windows onto it; everything else covers it up. */
+.game { --ink: #14172b; --milk: #fff8ea; position: relative; overflow-x: clip; color: var(--milk); background: #2742d1; }
+.game main { padding: 0; }
 .canvas { position: fixed; inset: 0 0 auto; z-index: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
-.lost[data-state="ready"] .canvas { opacity: 1; }
-.lost[data-holding], .lost[data-holding] * { cursor: grabbing !important; user-select: none; }
+.game[data-state="ready"] .canvas { opacity: 1; }
+.game[data-holding], .game[data-holding] * { cursor: grabbing !important; user-select: none; }
 
 .header { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding: 1.35rem clamp(1.1rem, 3.4vw, 3.2rem); font-weight: 600; }
 .header > a { font-weight: 800; font-stretch: 76%; font-size: 1.2rem; }
@@ -12,7 +12,6 @@
 
 .set { position: relative; z-index: 1; height: calc(var(--long) * 100vh); height: calc(var(--long) * 100svh); touch-action: pan-y; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; pointer-events: none; }
-.lit { color: var(--ink); }
 
 /* Words are painted on the wall: they slide past with it. */
 .copy { position: absolute; left: clamp(1.1rem, 3.4vw, 3.2rem); top: clamp(5.4rem, 16vh, 9.5rem); width: min(37vw, 36rem); }
@@ -22,26 +21,22 @@
 .hero h1 { font-size: clamp(2.8rem, 5.7vw, 6.2rem); }
 .copy p { max-width: 38ch; margin: 1.15rem 0 0; font-size: clamp(1.05rem, 1.32vw, 1.36rem); font-weight: 480; line-height: 1.48; }
 .hero p { max-width: 46ch; font-size: clamp(1rem, 1.12vw, 1.16rem); line-height: 1.55; }
-.copy[data-beat] { transform: translate3d(var(--x, 0), 0, 0); opacity: 0; visibility: hidden; transition: opacity 380ms ease, visibility 0s 380ms, color 700ms ease; }
-.copy[data-beat][data-on] { opacity: 1; visibility: visible; transition: opacity 550ms ease 60ms, visibility 0s, color 700ms ease; }
-/* The torch can land on the words, so they carry a little dark with them. */
-.lost[data-lit="false"] .copy { text-shadow: 0 0 1.2rem rgb(9 12 32 / 0.55), 0 0 0.25rem rgb(9 12 32 / 0.35); }
-.lost[data-lit="false"] .button { text-shadow: none; }
-.lost[data-lit="true"] .copy, .lost[data-lit="true"] .header { color: var(--ink); }
+.set .copy[data-level] { transform: translate3d(var(--x, 0), 0, 0); opacity: 0; visibility: hidden; transition: opacity 380ms ease, visibility 0s 380ms, color 700ms ease; }
+.set .copy[data-level][data-on] { opacity: 1; visibility: visible; transition: opacity 550ms ease 60ms, visibility 0s, color 700ms ease; }
+.game[data-tone="ink"] .copy, .game[data-tone="ink"] .header { color: var(--ink); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.3rem; margin-top: 1.5rem; font-weight: 600; }
-/* A strip of tape you can press. */
-.button { padding: 0.85rem 1.5rem; border: 0; background: #ff4d5e; color: #fff; font: 760 1.12rem/1.2 var(--font-sans); font-stretch: 84%; cursor: pointer; transition: transform 380ms cubic-bezier(0.2, 1.6, 0.3, 1);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 12%, 100% 25%, calc(100% - 5px) 38%, 100% 50%, calc(100% - 5px) 62%, 100% 75%, calc(100% - 5px) 88%, 100% 100%, 0 100%, 5px 88%, 0 75%, 5px 62%, 0 50%, 5px 38%, 0 25%, 5px 12%); }
-.button:hover { transform: rotate(-1.2deg) scale(1.03); }
-.button:active { transform: scale(0.95); transition-duration: 80ms; }
-.button:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+/* A block, like the ones the robot stands on. */
+.button { padding: 0.8rem 1.4rem 1rem; border: 0; border-radius: 11px; background: linear-gradient(#ff4d5e calc(100% - 7px), #c42739 0); color: #fff; font: 760 1.12rem/1.2 var(--font-sans); font-stretch: 84%; cursor: pointer; transition: transform 300ms cubic-bezier(0.2, 1.6, 0.3, 1); }
+.button:hover { transform: translateY(-3px); }
+.button:active { transform: translateY(3px); transition-duration: 80ms; }
+.button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .link { font-weight: 640; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
 .link:hover { color: inherit; text-decoration-thickness: 4px; }
 
 /* Where the robot is */
 .track { position: fixed; inset: auto 0 0; z-index: 1; padding: 0 clamp(1.1rem, 3.4vw, 3.2rem) 1.15rem; color: var(--milk); transition: color 700ms ease, opacity 300ms ease; }
-.lost[data-lit="true"] .track { color: var(--ink); }
+.game[data-tone="ink"] .track { color: var(--ink); }
 .track::before { content: ""; position: absolute; inset: 0 clamp(1.1rem, 3.4vw, 3.2rem) auto; height: 2px; background: currentColor; opacity: 0.3; }
 .track ol { display: flex; justify-content: space-between; margin: 0; padding: 0.7rem 0 0; list-style: none; }
 .track button { padding: 0.3rem 0; border: 0; background: none; color: inherit; font: 600 0.9rem/1.2 var(--font-sans); font-stretch: 84%; opacity: 0.6; cursor: pointer; }
@@ -51,22 +46,22 @@
 .dot::before, .dot::after { content: ""; position: absolute; top: 4px; left: 7px; width: 3px; height: 6px; border-radius: 2px; background: #14172b; }
 .dot::after { left: 15px; }
 
-.tools { color: var(--ink); }
-.tools .copy, .end .copy { color: var(--ink); }
+.game .tools .copy { color: var(--milk); }
+.game .end .copy { color: var(--ink); }
 .tools .copy { top: clamp(2.2rem, 6vh, 4rem); width: min(60vw, 46rem); }
 .end h2 { font-size: clamp(3.6rem, 9.5vw, 10rem); }
 .end a { display: inline-block; margin-top: 1.4rem; font-size: clamp(1.1rem, 2vw, 1.8rem); font-weight: 680; text-decoration: underline; text-decoration-color: #ff4d5e; text-decoration-thickness: 4px; text-underline-offset: 0.24em; overflow-wrap: anywhere; }
 .end a:hover { color: inherit; }
 
-.lost .rest { --accent: #2742d1; }
-.lost .rest h2 { font-stretch: 70%; font-weight: 880; font-size: clamp(2.6rem, 5.8vw, 5.6rem); line-height: 0.92; letter-spacing: -0.02em; }
+.game .rest { --accent: #2742d1; }
+.game .rest h2 { font-stretch: 70%; font-weight: 880; font-size: clamp(2.6rem, 5.8vw, 5.6rem); line-height: 0.92; letter-spacing: -0.02em; }
 
-/* Without 3D, or before it: a dark page with the words on it. */
-.lost:not([data-state="ready"][data-travelling]) .track { opacity: 0; pointer-events: none; }
-.lost[data-state="flat"] .set { height: auto; }
-.lost[data-state="flat"] .pin { position: relative; height: auto; display: grid; gap: 5rem; padding: 7rem 0 5rem; }
-.lost[data-state="flat"] .copy { position: relative; inset: auto; width: auto; margin-inline: clamp(1.1rem, 3.4vw, 3.2rem); opacity: 1; visibility: visible; transform: none; transition: none; color: var(--milk); }
-.lost[data-state="loading"] .hero { opacity: 1; visibility: visible; transition: none; }
+/* Without 3D, or before it: a plain page with the words on it. */
+.game:not([data-state="ready"][data-travelling]) .track { opacity: 0; pointer-events: none; }
+.game[data-state="flat"] .set { height: auto; }
+.game[data-state="flat"] .pin { position: relative; height: auto; display: grid; gap: 5rem; padding: 7rem 0 5rem; }
+.game[data-state="flat"] .copy { position: relative; inset: auto; width: auto; margin-inline: clamp(1.1rem, 3.4vw, 3.2rem); opacity: 1; visibility: visible; transform: none; transition: none; color: var(--milk); }
+.game[data-state="loading"] .hero { opacity: 1; visibility: visible; transition: none; }
 
 @media (max-aspect-ratio: 1/1) {
   .copy, .tools .copy { right: clamp(1.1rem, 3.4vw, 3.2rem); width: auto; top: 4.6rem; }
@@ -76,7 +71,7 @@
   .copy p { max-width: 40ch; margin-top: 0.8rem; font-size: clamp(1rem, 4.1vw, 1.4rem); line-height: 1.42; }
   .hero p { font-size: clamp(0.9rem, 3.7vw, 1.25rem); }
   .actions { margin-top: 0.95rem; }
-  .button { padding: 0.72rem 1.2rem; font-size: 1.02rem; }
+  .button { padding: 0.66rem 1.15rem 0.86rem; font-size: 1.02rem; }
   .tools .copy { top: 2.2rem; }
   .header { padding-block: 1.05rem; font-size: 0.92rem; }
   .track { padding-bottom: 0.8rem; }
@@ -93,7 +88,7 @@
   .copy p { margin-top: 0.6rem; font-size: max(0.86rem, 3.8vh); line-height: 1.36; }
   .hero p { font-size: max(0.8rem, 3.3vh); }
   .actions { margin-top: 0.6rem; }
-  .button { padding: 0.5rem 1rem; font-size: 0.92rem; }
+  .button { padding: 0.42rem 0.95rem 0.62rem; font-size: 0.92rem; }
   .header { padding-block: 0.7rem; font-size: 0.9rem; }
   .hero { top: 2.7rem; }
   .track { padding-bottom: 0.7rem; }

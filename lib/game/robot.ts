@@ -165,12 +165,7 @@ export class Robot {
     this.whip.velocity += 6 * amount;
   }
 
-  /** How high the free hand has to be to carry something overhead. */
-  get lift() {
-    return this.group.position.y + (3.92 + this.nodY.value * 0.2 + Math.max(0, this.hop.value) * 0.4) * this.group.scale.y;
-  }
-
-  update(dt: number, time: number, at: { x: number; y: number; z: number }, look: { x: number; y: number }, pose: { carry: boolean; wave: boolean; rest: boolean; scale: number }) {
+  update(dt: number, time: number, at: { x: number; y: number; z: number }, look: { x: number; y: number }, pose: { wave: boolean; rest: boolean; scale: number }) {
     const still = dt === 0;
     const { scale } = pose;
     const velocity = still ? 0 : clamp((at.x - this.x) / dt, -26, 26);
@@ -218,7 +213,6 @@ export class Robot {
       if (this.mood === "off") goal = [arm.side * 0.95, 1.12];
       else if (torch && pose.rest) goal = [1.2, 1.36 + idle * 2];
       else if (torch) goal = [Math.max(0.55, 0.78 + this.aim.x * 0.9 + Math.max(0, this.aim.y) * 0.42), 1.95 + this.aim.y * 0.8];
-      else if (pose.carry) goal = [-0.5, 3.86 + ny];
       else if (pose.wave) goal = [-1.45 + Math.sin(time * 9) * 0.26, 3.1];
       else goal = [-1.1, 1.52 + idle * 3];
       const hx = arm.x.to(goal[0], dt);

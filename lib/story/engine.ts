@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Everyone, type Floor, H, Jobs, Map3D, Pipeline, type Pointer, type Spot, type Stage, Street, Tools, Warehouse } from "./floors";
-import { clamp, Row, smooth } from "./kit";
+import { clamp, Row, smooth, studio } from "./kit";
 
 type Slot = { key: string; element: HTMLElement; pin: HTMLElement; beats: { element: HTMLElement; from: number; to: number }[]; floor?: Floor; y: number; p: number };
 
@@ -9,23 +9,6 @@ export type Hooks = {
   floor(key: string): void;
   fallen(total: number): void;
 };
-
-/** What the lacquer reflects: a dim room with a big window and two strip lights, so shine has a shape. */
-function studio() {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0.34, 0.34, 0.36);
-  const light = (x: number, y: number, z: number, w: number, h: number, power: number) => {
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
-    panel.position.set(x, y, z);
-    panel.lookAt(0, 0, 0);
-    scene.add(panel);
-  };
-  light(-7, 7, 6, 5, 5, 9);
-  light(8, 3, 5, 1.1, 8, 7);
-  light(0, 9, -3, 9, 1.6, 6);
-  light(-9, -1, 1, 1, 7, 3);
-  return scene;
-}
 
 /**
  * One fixed canvas behind the page. Each `[data-floor]` section has a floor of the building that is locked to the

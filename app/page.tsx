@@ -6,7 +6,8 @@ import OpenSource from "@/components/OpenSource";
 import { Footer } from "@/components/Shell";
 import SocialLinks from "@/components/SocialLinks";
 import Career from "@/components/story/Career";
-import Story from "@/components/story/Story";
+import Lost from "@/components/lost/Lost";
+import lost from "@/components/lost/Lost.module.css";
 import styles from "@/components/story/Story.module.css";
 import { getProjects } from "@/lib/content";
 import { email } from "@/lib/personal";
@@ -24,8 +25,8 @@ const featured = ["note-taker", "atlas"];
 export default function HomePage() {
   const rest = getProjects().filter((project) => !featured.includes(project.slug));
   return (
-    <Story>
-      <header className={styles.header}>
+    <Lost>
+      <header className={lost.header}>
         <Link href="/">Gokul Arumugam</Link>
         <nav aria-label="Primary navigation">
           <Link href="/work/">Up close</Link>
@@ -36,9 +37,9 @@ export default function HomePage() {
       </header>
 
       <main id="main">
-        <section data-floor="street" className={styles.floor} data-tone="ink" style={{ "--ground": "#ffb81a", "--long": 1.7 } as React.CSSProperties} aria-labelledby="home-heading">
-          <div className={styles.pin}>
-            <div className={`${styles.copy} ${styles.hero}`}>
+        <section data-set="story" className={lost.set} style={{ "--long": 15 } as React.CSSProperties} aria-labelledby="home-heading">
+          <div className={lost.pin}>
+            <div className={`${lost.copy} ${lost.hero}`} data-beat="-1,0.062" data-stop="hero">
               <h1 id="home-heading">I build the data pipelines behind India&rsquo;s everyday payments.</h1>
               <p>
                 Hi, I&rsquo;m Gokul, a data engineer at PhonePe. Currently solving context and knowledge graphs for LLM
@@ -46,103 +47,78 @@ export default function HomePage() {
                 Five-plus years of batch, streaming and &ldquo;quick question, why is this number different from
                 yesterday?&rdquo;
               </p>
-              <div className={styles.actions}>
-                <button type="button" className={styles.button} data-act="pay">Pay ₹20 for chai</button>
+              <div className={lost.actions}>
+                <button type="button" className={lost.button} data-act="send">Send the agent in</button>
                 <SocialLinks />
               </div>
             </div>
-          </div>
-        </section>
 
-        <section data-floor="everyone" className={styles.floor} data-tone="milk" style={{ "--ground": "#0b6e4f", "--long": 2.8 } as React.CSSProperties}>
-          <div className={styles.pin}>
-            <div className={styles.copy} data-beat="0,0.48">
-              <h2>You just paid ₹20 for chai.</h2>
-              <p>It took a second and you&rsquo;ve already forgotten it.</p>
-            </div>
-            <div className={styles.copy} data-beat="0.48,2">
-              <h2>So did everybody else.</h2>
+            <div className={lost.copy} data-beat="0.062,0.19" data-stop="agent">
+              <h2>This is an AI agent. It has one question.</h2>
               <p>
-                Autos, rent, onions, one very expensive Goa trip. Every one of them becomes a row in a database, and
-                somebody has to go and pick them all up.
+                &ldquo;What did I spend on chai last week?&rdquo; The answer is in this warehouse. Nobody told it how
+                big the warehouse is.
               </p>
             </div>
-          </div>
-        </section>
 
-        <section data-floor="pipeline" className={styles.floor} data-tone="milk" style={{ "--ground": "#2742d1", "--long": 3 } as React.CSSProperties}>
-          <div className={styles.pin}>
-            <div className={styles.copy}>
-              <h2>Picking them up is my job.</h2>
+            <div className={lost.copy} data-beat="0.19,0.36" data-stop="delivery">
+              <h2>It never stops filling up.</h2>
               <p>
-                About 3 TB of changes a day, out of 150+ MariaDB shards and into 400+ Hive tables. It has to keep
-                moving when somebody changes a schema on a Friday.
+                About 3 TB of changes a day, out of 150+ MariaDB shards and into 400+ Hive tables. That belt is my
+                pipeline. It keeps moving when somebody changes the shape of the boxes on a Friday.
               </p>
-              <div className={styles.actions}>
-                <button type="button" className={styles.button} data-act="alter"><code>ALTER TABLE</code></button>
-                <span>Go on. It&rsquo;s Friday.</span>
+            </div>
+
+            <div className={lost.copy} data-beat="0.36,0.55" data-stop="labels">
+              <h2>Everything has a label. That&rsquo;s the problem.</h2>
+              <p>payments, payments_v2, payments_final. The agent can read every one of them, and it&rsquo;s still lost.</p>
+              <div className={lost.actions}>
+                <button type="button" className={lost.button} data-act="guess">Let it guess</button>
+                <span>It&rsquo;s very confident.</span>
               </div>
             </div>
-          </div>
-        </section>
 
-        <section data-floor="jobs" className={styles.floor} data-tone="ink" style={{ "--ground": "#bfe3f5", "--long": 2.4 } as React.CSSProperties}>
-          <div className={styles.pin}>
-            <div className={`${styles.copy} ${styles.wide}`}>
+            <div className={lost.copy} data-beat="0.55,0.715" data-stop="jobs">
               <h2>Things fall over. They get back up.</h2>
-              <div>
-                <p>
-                  200+ streaming jobs keep it moving. A service I wrote notices when one dies and starts it again. We
-                  went from 30 manual restarts a week to almost none.
-                </p>
-                <div className={styles.actions}>
-                  <button type="button" className={styles.button} data-act="topple">Knock some over</button>
-                  <span data-fallen="">Or just run into them.</span>
-                </div>
+              <p>
+                200+ streaming jobs keep the place running. A service I wrote notices when one dies and starts it
+                again. We went from 30 manual restarts a week to almost none.
+              </p>
+              <div className={lost.actions}>
+                <button type="button" className={lost.button} data-act="topple">Push the first one</button>
+                <span data-fallen="">Go on.</span>
               </div>
             </div>
-          </div>
-        </section>
 
-        <section data-floor="warehouse" className={styles.floor} data-tone="milk" style={{ "--ground": "#07090c", "--long": 3.2 } as React.CSSProperties}>
-          <div className={styles.pin}>
-            <div className={styles.copy} data-beat="0,0.44">
-              <h2>Then it lands here.</h2>
-              <p>400+ tables, petabytes deep. Your chai is in there somewhere. Go on, dig.</p>
-            </div>
-            <div className={styles.copy} data-beat="0.44,2">
-              <h2>Ask an AI agent and it picks one.</h2>
-              <p>Very confidently. It has seen the table names and nothing else.</p>
-            </div>
-          </div>
-        </section>
-
-        <section data-floor="map" className={styles.floor} data-tone="ink" style={{ "--ground": "#d3f2df", "--long": 4.6 } as React.CSSProperties}>
-          <div className={styles.pin}>
-            <div className={styles.copy} data-beat="0,0.38">
-              <h2>So I&rsquo;m giving it a map.</h2>
+            <div className={lost.copy} data-beat="0.715,0.84" data-stop="map">
+              <h2>So I&rsquo;m turning the lights on.</h2>
               <p>
-                What things are called, where they live and how they join. A knowledge graph, so an agent can walk to
-                the answer. This is what I&rsquo;m working on now. Pull on it, it holds.
+                What things are called, where they live and how they join: a knowledge graph, so the agent can see where
+                it&rsquo;s going. This is what I&rsquo;m working on now.
               </p>
+              <div className={lost.actions}>
+                <button type="button" className={lost.button} data-act="lights">Pull the cord</button>
+              </div>
             </div>
-            <div className={styles.copy} data-beat="0.38,0.82">
-              <p className={styles.asked}>&ldquo;How much was that chai?&rdquo;</p>
-              <p>Customer. Payment. Merchant. Category. No guessing, it just follows the string.</p>
+
+            <div className={lost.copy} data-beat="0.84,0.945" data-stop="map">
+              <h2>Now it just follows the tape.</h2>
+              <p>Customer, payment, merchant, category. No guessing.</p>
             </div>
-            <div className={styles.copy} data-beat="0.82,2">
-              <h2>There it is. ₹20.</h2>
+
+            <div className={lost.copy} data-beat="0.945,2" data-stop="map">
+              <h2>₹140. Seven chais.</h2>
               <p>
-                The agent gets in through an MCP server I built. It runs as you, it can only read, and it writes
-                everything down. 60+ people use it, and ad-hoc requests are down 20%.
+                It gets in through an MCP server I built. It runs as you, it can only read, and it writes everything
+                down. 60+ people use it, and ad-hoc requests are down 20%.
               </p>
             </div>
           </div>
         </section>
 
-        <div className={styles.rest} id="more">
+        <div className={`${styles.rest} ${lost.rest}`} id="more">
           <section className={styles.block} aria-labelledby="ask-heading">
-            <h2 id="ask-heading">That was one row. Ask me about the rest.</h2>
+            <h2 id="ask-heading">The agent is busy. Ask me instead.</h2>
             <AskGokul />
           </section>
 
@@ -174,20 +150,20 @@ export default function HomePage() {
           </section>
         </div>
 
-        <section id="skills" data-floor="tools" className={`${styles.floor} ${styles.pit}`} data-tone="milk" style={{ "--ground": "#2742d1", "--long": 1 } as React.CSSProperties} aria-labelledby="tools-heading">
-          <div className={styles.pin}>
-            <div className={styles.copy}>
+        <section id="skills" data-set="tools" className={`${lost.set} ${lost.tools}`} style={{ "--long": 1 } as React.CSSProperties} aria-labelledby="tools-heading">
+          <div className={lost.pin}>
+            <div className={lost.copy}>
               <h2 id="tools-heading">Tools I work with</h2>
-              <p>Throw them around. That&rsquo;s roughly how a migration feels.</p>
-              <div className={styles.actions}>
-                <button type="button" className={styles.button} data-act="shake">Shake the box</button>
-                <Link className={styles.link} href="/work/#skills">Read them as a list</Link>
+              <p>Handle with care, or don&rsquo;t. Most of them have been through a migration.</p>
+              <div className={lost.actions}>
+                <button type="button" className={lost.button} data-act="shake">Shake the shelf</button>
+                <Link className={lost.link} href="/work/#skills">Read them as a list</Link>
               </div>
             </div>
           </div>
         </section>
 
-        <div className={styles.rest}>
+        <div className={`${styles.rest} ${lost.rest}`}>
           <section id="projects" className={styles.block} aria-labelledby="projects-heading">
             <h2 id="projects-heading">Side projects</h2>
             <div className={styles.projects}>
@@ -239,9 +215,9 @@ export default function HomePage() {
           </section>
         </div>
 
-        <section id="contact" data-floor="end" className={styles.floor} data-tone="ink" style={{ "--ground": "#ffb81a", "--long": 1 } as React.CSSProperties} aria-labelledby="contact-heading">
-          <div className={styles.pin}>
-            <div className={`${styles.copy} ${styles.bye}`}>
+        <section id="contact" data-set="end" className={`${lost.set} ${lost.end}`} style={{ "--long": 1 } as React.CSSProperties} aria-labelledby="contact-heading">
+          <div className={lost.pin}>
+            <div className={lost.copy}>
               <h2 id="contact-heading">Wanna say hi?</h2>
               <a href={`mailto:${email}`}>{email}</a>
             </div>
@@ -249,6 +225,6 @@ export default function HomePage() {
         </section>
       </main>
       <div className={styles.foot}><Footer /></div>
-    </Story>
+    </Lost>
   );
 }

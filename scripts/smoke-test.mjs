@@ -66,29 +66,29 @@ async function checkActivity() {
   console.log("Activity: live refresh, new pull request, malformed data and offline fallback passed");
 }
 
-const words = ["everyday payments", "₹20 for chai", "So did everybody else", "Picking them up", "They get back up", "Then it lands here", "giving it a map", "There it is"];
-const goTo = (page, floor, part = 0.5) => page.evaluate(([key, k]) => {
-  const section = document.querySelector(`[data-floor="${key}"]`);
+const words = ["everyday payments", "one question", "never stops filling up", "Everything has a label", "They get back up", "turning the lights on", "follows the tape", "Seven chais"];
+const goTo = (page, at) => page.evaluate((to) => {
+  const section = document.querySelector(`[data-set="${typeof to === "number" ? "story" : to}"]`);
   const travel = section.offsetHeight - section.firstElementChild.offsetHeight;
-  scrollTo({ top: section.getBoundingClientRect().top + scrollY + travel * k, behavior: "instant" });
-}, [floor, part]);
+  scrollTo({ top: section.getBoundingClientRect().top + scrollY + (typeof to === "number" ? travel * to : 0), behavior: "instant" });
+}, at);
 const ready = (page) => page.locator('[data-state="ready"]').waitFor({ timeout: 45000 });
+const tick = (page, frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.lost.step(1 / 60); }, frames);
 
 async function checkHome(width) {
   const page = await open("/", { width, height: 800, gl: true });
   await ready(page);
   assert.equal(await page.locator("h1").count(), 1);
-  assert.deepEqual(await page.locator("[data-floor]").evaluateAll((floors) => floors.map((floor) => floor.dataset.floor)), ["street", "everyone", "pipeline", "jobs", "warehouse", "map", "tools", "end"]);
   assert(!(await overflows(page)), `Home overflows at ${width}px`);
   const text = await page.locator("main").textContent();
   for (const line of words) assert(text.includes(line), line);
   assert(!/resume/i.test(text));
-  // Every button in the story can actually be reached: nothing sits on top of it.
-  for (const [floor, name] of [["street", "Pay ₹20 for chai"], ["pipeline", "ALTER TABLE"], ["jobs", "Knock some over"], ["tools", "Shake the box"]]) {
-    await goTo(page, floor, 0.4);
+  for (const [at, name] of [[0, "Send the agent in"], [0.47, "Let it guess"], [0.64, "Push the first one"], [0.8, "Pull the cord"], ["tools", "Shake the shelf"]]) {
+    await goTo(page, at);
+    await page.waitForTimeout(700);
     const top = await page.getByRole("button", { name }).evaluate((button) => {
       const { left, top, width: w, height: h } = button.getBoundingClientRect();
-      return top >= 0 && top + h <= innerHeight && document.elementFromPoint(left + w / 2, top + h / 2)?.closest("button") === button;
+      return top >= 0 && left >= 0 && top + h <= innerHeight && document.elementFromPoint(left + w / 2, top + h / 2)?.closest("button") === button;
     });
     assert(top, `${name} can be pressed at ${width}px`);
   }
@@ -96,51 +96,104 @@ async function checkHome(width) {
   console.log(`Home ${width}px passed`);
 }
 
-/** Real pointer, real scrolling. */
+/** Real pointer, real scrolling, and everything goes sideways. */
 async function checkStory() {
   const page = await open("/", { motion: "no-preference", gl: true });
   await ready(page);
-  await page.getByRole("button", { name: "Pay ₹20 for chai" }).click();
-  await page.waitForFunction(() => document.querySelector('[data-floor="everyone"]').getBoundingClientRect().top < 5, null, { timeout: 20000 });
-  await page.getByLabel("What happened to the ₹20").getByText("Became a row").waitFor({ timeout: 20000 });
+  const where = () => page.evaluate(() => ({ x: window.lost.cam.x, robot: window.lost.robot.group.position.x, y: window.lost.cam.y }));
+  const start = await where();
+  await page.getByRole("button", { name: "Send the agent in" }).click();
+  await page.waitForFunction((x) => window.lost.cam.x > x + 12, start.x, { timeout: 25000 });
+  const next = await where();
+  assert(next.robot > start.robot + 8, "The robot travels to the right");
 
-  await goTo(page, "jobs");
-  await page.waitForTimeout(600);
-  const tick = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.story.step(1 / 60); }, frames);
-  await page.mouse.move(300, 650);
-  for (let x = 340; x <= 1000; x += 60) {
-    await page.mouse.move(x, 650);
-    await tick(1);
+  // Sideways wheel and arrow keys drive it too.
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.move(700, 500);
+  await page.mouse.wheel(500, 0);
+  await page.waitForFunction((y) => scrollY > y + 300, before, { timeout: 10000 });
+  const wheeled = await page.evaluate(() => scrollY);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction((y) => scrollY > y + 300, wheeled, { timeout: 10000 });
+
+  // The torch follows the hand.
+  await goTo(page, 0.13);
+  await tick(page, 60);
+  await page.mouse.move(1300, 200);
+  await tick(page, 60);
+  const high = await page.evaluate(() => window.lost.torch.target.position.y);
+  await page.mouse.move(1300, 850);
+  await tick(page, 60);
+  assert(high > (await page.evaluate(() => window.lost.torch.target.position.y)) + 3, "The torch follows the pointer");
+
+  // Knock a stack over.
+  await goTo(page, 0.47);
+  await tick(page, 80);
+  const tilt = () => page.evaluate(() => window.lost.back.bodies.filter((body) => body.kind === "dynamic" && Math.abs(body.a) > 0.3 && Math.abs(body.x - window.lost.cam.x) < 9).length);
+  const tidy = await tilt();
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.move(880, 480);
+    await tick(page, 2);
+    for (let x = 920; x <= 1400; x += 60) { await page.mouse.move(x, 480); await tick(page, 1); }
   }
-  await tick(30);
-  await page.getByText(/[1-9]\d* knocked over, 0 phone calls/).waitFor({ timeout: 20000 });
+  await tick(page, 60);
+  assert((await tilt()) > tidy, "Stacks can be knocked over");
 
-  // Pick a tool up, carry it, let go.
-  await goTo(page, "tools");
-  await tick(400);
-  const disc = () => page.evaluate(() => {
-    const engine = window.story;
-    const slot = engine.slots.find((candidate) => candidate.key === "tools");
-    const body = slot.floor.bodies[3];
-    return { x: innerWidth / 2 + body.x / engine.unit, y: engine.canvas.clientHeight / 2 - (body.y + slot.y) / engine.unit };
+  await goTo(page, 0.64);
+  await tick(page, 200);
+  await page.getByText(/[1-9]\d* fallen, 0 phone calls/).waitFor({ timeout: 10000 });
+  await tick(page, 420);
+
+  // Pull the cord by hand, before the page would do it.
+  await goTo(page, 0.765);
+  await tick(page, 130);
+  const lit = page.locator('[data-lit="true"]');
+  assert.equal(await lit.count(), 0, "Dark until somebody pulls the cord");
+  const cord = await page.evaluate(() => {
+    const engine = window.lost;
+    const { x, y } = engine.handle.position;
+    return { x: innerWidth / 2 + (x - engine.cam.x) / engine.unit / engine.cam.zoom, y: innerHeight / 2 - (y - engine.cam.y) / engine.unit / engine.cam.zoom };
   });
-  const from = await disc();
-  await page.mouse.move(from.x, from.y);
+  await page.mouse.move(cord.x, cord.y);
   await page.mouse.down();
-  await page.mouse.move(720, 330, { steps: 8 });
-  await tick(90);
-  const carried = await disc();
-  assert(Math.hypot(carried.x - 720, carried.y - 330) < 90, `A tool follows the hand: ${JSON.stringify(carried)}`);
+  await page.mouse.move(cord.x, cord.y + 130, { steps: 6 });
+  await tick(page, 6);
+  await lit.waitFor({ timeout: 10000 });
   await page.mouse.up();
 
-  await goTo(page, "map", 0.97);
-  await page.getByText("There it is. ₹20.").waitFor({ timeout: 20000 });
-  await page.getByLabel("What happened to the ₹20").getByText("Found", { exact: true }).waitFor({ timeout: 20000 });
+  await goTo(page, 1);
+  await tick(page, 200);
+  await page.getByText("₹140. Seven chais.").waitFor({ timeout: 10000 });
+  const gap = await page.evaluate(() => window.lost.robot.group.position.y - window.lost.nodes[3].y.value);
+  assert(gap > 0.3 && gap < 1.2, `The robot stands on the right box: ${gap}`);
   await page.close();
-  console.log("Story passed: paid, knocked over, dragged, found");
+  console.log("Story passed: sideways, torch, stacks, dominoes, cord, answer");
 }
 
-/** Without WebGL the words and colours still have to work. */
+/** A finger can swipe either way. */
+async function checkSwipe() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.route(liveUrl, (route) => route.abort());
+  await page.goto(base);
+  await ready(page);
+  const session = await context.newCDPSession(page);
+  const swipe = async (x0, y0, x1, y1) => {
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+    for (let i = 1; i <= 8; i++) await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + ((x1 - x0) * i) / 8, y: y0 + ((y1 - y0) * i) / 8 }] });
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(400);
+    return page.evaluate(() => scrollY);
+  };
+  const side = await swipe(330, 600, 60, 610);
+  assert(side > 200, `Swiping left moves on: ${side}`);
+  const down = await swipe(200, 650, 205, 350);
+  assert(down > side + 100, `Swiping up still scrolls: ${down}`);
+  await context.close();
+  console.log("Swipes passed");
+}
+
+/** Without WebGL the words still have to work. */
 async function checkFlat() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.addInitScript(noGl);
@@ -289,6 +342,7 @@ try {
   ];
   // Independent checks share a batch; batches keep the browser from being overloaded.
   await checkStory();
+  await checkSwipe();
   await Promise.all([checkAsk(), checkWork(), checkLinks(), checkFlat()]);
   await Promise.all([360, 820, 1440].map(checkVisuals));
   await Promise.all([checkActivity(), checkHome(390), checkHome(1440)]);

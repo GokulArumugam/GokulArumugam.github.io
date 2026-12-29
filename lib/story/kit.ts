@@ -340,3 +340,20 @@ export function along(points: [number, number][], k: number) {
   }
   return { x: points[0][0], y: points[0][1] };
 }
+
+/** What the lacquer reflects: a dim room with a big window and two strip lights, so shine has a shape. */
+export function studio() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0.34, 0.34, 0.36);
+  const light = (x: number, y: number, z: number, w: number, h: number, power: number) => {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
+    panel.position.set(x, y, z);
+    panel.lookAt(0, 0, 0);
+    scene.add(panel);
+  };
+  light(-7, 7, 6, 5, 5, 9);
+  light(8, 3, 5, 1.1, 8, 7);
+  light(0, 9, -3, 9, 1.6, 6);
+  light(-9, -1, 1, 1, 7, 3);
+  return scene;
+}

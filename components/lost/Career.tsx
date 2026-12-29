@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { certifications, education, experience } from "@/lib/experience";
-import styles from "./Story.module.css";
+import styles from "./Rest.module.css";
 
 const months = (from: string, to: string | null) => {
   const [y1, m1] = from.split("-").map(Number);

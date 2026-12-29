@@ -1,36 +1,34 @@
 # The home page, as a story
 
-One ₹20 payment for chai, followed all the way down.
+A small robot with a torch, looking for one number in a very large warehouse.
 
 ## Spine
 
-- **Love:** paying for a chai and having it just work.
-- **Villain:** 400 tables, one of them called `tmp_final_v2`.
-- **Turn:** the agent didn't need a bigger warehouse. It needed a map.
-- **New life:** you ask in plain words and it walks to the row.
+- **Love:** asking a plain question and getting an answer.
+- **Villain:** 400 tables, one of them called `refunds_old_bkp`.
+- **Turn:** the agent didn't need to be cleverer. Somebody needed to turn the lights on.
+- **New life:** it follows the tape and comes back with ₹140, seven chais.
 - **One action:** say hi.
-- **The living thing:** the payment. Small, pink, easily lost, eventually found.
+- **The living thing:** the robot. Willing, confident, usually wrong, eventually right.
 
-## Floors
+## The route
 
-The page is a cutaway toy building. Every section is a floor, and scrolling is the lift.
+Everything goes left to right. Scrolling down, swiping sideways and the arrow keys all move it.
 
-| Floor | Colour | What is seen | What the reader can do |
-| --- | --- | --- | --- |
-| Street | marigold | a glass of chai, a payment speaker | pay, nudge the glass |
-| Everyone else | green | payments pouring in | push them about |
-| Pipeline | cobalt | a marble run on four conveyor belts | run ALTER TABLE |
-| Jobs | sky | 200 roly-poly dolls | knock them over |
-| Warehouse | ink | a heap of table blocks, one torch | dig |
-| Map | mint | the same blocks on strings, an agent walking them | drag it, ask it |
-| The rest | white | facts, short | read |
-| Street again | marigold | a full glass | say hi |
+| Stop | What is seen | What the reader can do |
+| --- | --- | --- |
+| Start | the robot in the dark | point its torch |
+| The job | the question | |
+| Deliveries | a belt out of the ceiling that never stops | |
+| Labels | four versions of every box | let it guess, knock the stacks over |
+| Jobs | dominoes that stand back up | push the first one |
+| The map | lights on, boxes up, tape between them | pull the cord, drag the boxes |
+| Found it | the right box, with a chai in it | |
 
 ## Direction
 
-- Lacquered, lathe-turned wooden toys, the kind made in Channapatna, an hour from Bengaluru. Glossy, rounded, heavy.
-- Flat colour behind, real shadows on it. No gradients, no glow, no stars, no neon.
-- Archivo at its widest and heaviest for headlines. DM Mono only for the receipt and for table names.
-- Signature: the row falls through every floor, and a receipt prints what happened to it.
+- Cardboard, packing tape and shipping labels. The knowledge graph is made of tape.
+- Night blue until the lights come on, then pale and clear. That change is the point of the page, so nothing else competes with it.
+- Archivo at its narrowest and heaviest, like stencils on a crate. DM Mono only for table names.
+- Bare wall behind words. They are painted there and slide past with it.
 - Things have weight. They arrive, go slightly too far once, and settle.
-- Not here: a mascot copied from someone else, a wall of dashboards, words about being passionate.

@@ -21,18 +21,18 @@ npm test      # needs a build; serves out/ and drives it with Playwright
 
 ## The home page
 
-One ₹20 payment for chai, followed down through a toy building. The story and the art direction are in `docs/story.md`; read that before changing the words or the look.
+A small robot goes through a warehouse of badly labelled tables, sideways, until somebody turns the lights on. The story and the art direction are in `docs/story.md`; read that before changing the words or the look.
 
 | File | What it does |
 | --- | --- |
-| `app/page.tsx` | The words. Each `<section data-floor>` is a floor, `data-beat="from,to"` swaps text as you scroll |
-| `lib/story/physics.ts` | Rigid bodies, belts, dragging and springs. No dependencies, tested in `scripts/physics-test.mjs` |
-| `lib/story/floors.ts` | What is on each floor |
-| `lib/story/kit.ts` | Lacquer, labels, the payment and the agent |
-| `lib/story/engine.ts` | Ties floors to scrolling, handles the pointer, lowers quality on slow machines |
-| `components/story/` | The canvas, the receipt and the styles |
+| `app/page.tsx` | The words. `data-beat="from,to"` is when they show, `data-stop` is where they are painted on the wall |
+| `lib/lost/engine.ts` | The warehouse, the route, the lights and the pointer. `stops` and `route` at the top set the journey |
+| `lib/lost/robot.ts` | The robot: wheel, neck, torch and moods |
+| `lib/lost/boxes.ts` | Cardboard, labels and tape |
+| `lib/lost/physics.ts` | Rigid bodies, belts, dragging and springs. No dependencies, tested in `scripts/physics-test.mjs` |
+| `components/lost/` | The canvas, the aisle map along the bottom, and the styles |
 
-It is drawn with three.js, loaded after the words. Without WebGL the page is colours and text; with reduced motion the scenes hold still.
+It is drawn with three.js, loaded after the words. Without WebGL the page is just the words; with reduced motion the scenes hold still.
 
 ## Where things are
 
@@ -59,8 +59,10 @@ Two designs live in `GokulArumugam/GokulArumugam.github.io`, on two branches:
 
 | Branch | Design | Where | Published by |
 | --- | --- | --- | --- |
-| `main` | modern, the chai story | [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/) | Vercel, on every push |
+| `main` | modern, the lost agent | [gokul-arumugam.vercel.app](https://gokul-arumugam.vercel.app/) | Vercel, on every push |
 | `classic` | the earlier one | [gokularumugam.github.io](https://gokularumugam.github.io/) | `.github/workflows/pages.yml` on `main`, which checks out `classic` |
+
+An earlier modern design, one ₹20 chai falling through a toy building, is kept on `chai-story`. Nothing publishes it.
 
 Don't merge one into the other. The modern site reads its GitHub activity from the classic one (`/data/contributions.json`), which is refreshed every six hours.
 

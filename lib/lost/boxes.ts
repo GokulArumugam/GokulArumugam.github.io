@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { atlas, type Atlas, blockGeometry, fit, font, instances, place, prints, random } from "../story/kit";
-import type { Body } from "../story/physics";
+import { atlas, type Atlas, blockGeometry, fit, font, instances, place, prints, random } from "./kit";
+import type { Body } from "./physics";
 
 export const names = [
   "payments", "payments_v2", "payments_final", "tmp_final_v2", "txn_fct", "txn_fct_old", "mrch_mstr", "rfnd_log_new", "cust_dim", "cust_dim_2", "do_not_use", "test_123",

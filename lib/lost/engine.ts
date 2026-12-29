@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { along, atlas, blockGeometry, clamp, color, fit, font, instances, lacquer, lathe, mix, place, prints, random, range, sign, smooth, studio } from "../story/kit";
-import { type Body, Spring, World } from "../story/physics";
+import { along, atlas, blockGeometry, clamp, color, fit, font, instances, lacquer, lathe, mix, place, prints, random, range, sign, smooth, studio } from "./kit";
+import { type Body, Spring, World } from "./physics";
 import { Boxes, cardboard, cellOf, label, labels, names, sag, Tape } from "./boxes";
 import { Robot } from "./robot";
 

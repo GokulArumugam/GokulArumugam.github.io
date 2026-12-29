@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { blockGeometry, clamp, lacquer, sign } from "../story/kit";
-import { Spring } from "../story/physics";
+import { blockGeometry, clamp, lacquer, sign } from "./kit";
+import { Spring } from "./physics";
 
 export type Mood = "off" | "calm" | "worried" | "sure" | "shocked" | "happy" | "lost";
 
